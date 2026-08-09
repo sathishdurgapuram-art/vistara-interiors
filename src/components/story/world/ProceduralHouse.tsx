@@ -109,18 +109,6 @@ export function ProceduralHouse({ phases, progress, isMobile }: Props) {
     [],
   );
 
-  const glassMat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: new THREE.Color("#9ec4d4"),
-        roughness: 0.15,
-        metalness: 0.2,
-        transparent: true,
-        opacity: 0.35,
-      }),
-    [],
-  );
-
   useFrame(() => {
     wireMat.opacity = phases.wireframeOpacity;
     solidMat.opacity = Math.max(0.05, phases.solidOpacity);
