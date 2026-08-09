@@ -42,11 +42,13 @@ export function computePhases(progress: number): StoryPhases {
   const doorOpen = smoothstep(0.82, 0.9, p);
   const enterInterior = smoothstep(0.88, 0.98, p);
 
-  const envBrightness = remap(p, 0.12, 0.55, 0.05, 0.85);
+  // Plateau before interior so Scene 5 does not wash out to flat white
+  const envBrightness =
+    remap(p, 0.12, 0.5, 0.05, 0.58) + enterInterior * 0.12;
   const wireframeOpacity = (1 - dreamDissolve) * dreamDraw;
   const solidOpacity = Math.max(
-    wallRise * (1 - enterInterior * 0.35),
-    construction * 0.15,
+    wallRise * (1 - enterInterior * 0.85),
+    construction * 0.15 * (1 - enterInterior),
   );
   const landOpacity = landReveal * (1 - blueprintDraw * 0.85) * (1 - wallRise);
   const blueprintOpacity =

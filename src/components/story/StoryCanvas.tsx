@@ -2,6 +2,7 @@
 
 import { Canvas } from "@react-three/fiber";
 import { Suspense } from "react";
+import * as THREE from "three";
 import { HouseWorld } from "./world/HouseWorld";
 import { useStoryDeviceFlags } from "@/lib/story/store";
 
@@ -20,6 +21,10 @@ export function StoryCanvas() {
           powerPreference: isMobile ? "low-power" : "high-performance",
           alpha: false,
           stencil: false,
+        }}
+        onCreated={({ gl }) => {
+          // Avoid deprecated PCFSoftShadowMap warning from R3F defaults
+          gl.shadowMap.type = THREE.PCFShadowMap;
         }}
         camera={{ position: [0, 2.2, 28], fov: 42, near: 0.1, far: 120 }}
         shadows={!isMobile && !reducedMotion}

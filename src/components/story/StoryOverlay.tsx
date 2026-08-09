@@ -19,9 +19,11 @@ function textOpacity(block: StoryTextBlock, sceneProgress: number, active: boole
 function TextBlock({
   block,
   opacity,
+  brightScene,
 }: {
   block: StoryTextBlock;
   opacity: number;
+  brightScene: boolean;
 }) {
   if (opacity < 0.01) return null;
 
@@ -35,8 +37,20 @@ function TextBlock({
       }}
       aria-hidden={opacity < 0.2}
     >
-      <div className="max-w-xl text-center">
-        <h2 className="font-display text-[clamp(1.75rem,5vw,3.4rem)] leading-[1.08] tracking-[0.04em] text-[var(--brand-mist)]">
+      <div
+        className="max-w-xl text-center"
+        style={{
+          textShadow: brightScene
+            ? "0 1px 18px rgba(243,236,226,0.55)"
+            : "0 2px 28px rgba(0,0,0,0.45)",
+        }}
+      >
+        <h2
+          className="font-display text-[clamp(1.75rem,5vw,3.4rem)] leading-[1.08] tracking-[0.04em]"
+          style={{
+            color: brightScene ? "var(--brand-ink)" : "var(--brand-mist)",
+          }}
+        >
           {block.title.map((line) => (
             <span key={line} className="block">
               {line}
@@ -44,12 +58,24 @@ function TextBlock({
           ))}
         </h2>
         {block.secondary && (
-          <p className="mt-5 font-sans text-[clamp(0.85rem,2vw,1.05rem)] tracking-[0.18em] text-[var(--brand-stone)] uppercase">
+          <p
+            className="mt-5 font-sans text-[clamp(0.85rem,2vw,1.05rem)] tracking-[0.18em] uppercase"
+            style={{
+              color: brightScene ? "var(--brand-concrete)" : "var(--brand-stone)",
+            }}
+          >
             {block.secondary}
           </p>
         )}
         {block.supporting && (
-          <p className="mx-auto mt-4 max-w-md font-sans text-sm leading-relaxed text-[var(--brand-stone)]/80 sm:text-[0.95rem]">
+          <p
+            className="mx-auto mt-4 max-w-md font-sans text-sm leading-relaxed sm:text-[0.95rem]"
+            style={{
+              color: brightScene
+                ? "color-mix(in srgb, var(--brand-concrete) 90%, transparent)"
+                : "color-mix(in srgb, var(--brand-stone) 80%, transparent)",
+            }}
+          >
             {block.supporting}
           </p>
         )}
@@ -60,15 +86,14 @@ function TextBlock({
 
 export function StoryOverlay() {
   const { progress, sceneId, sceneProgress, isMobile } = useStoryProgress();
+  const brightScene = progress > 0.72;
 
   const blocks = useMemo(() => {
     return storyConfig.texts.map((block) => {
       const scene = storyConfig.scenes.find((s) => s.id === block.scene);
       const active = sceneId === block.scene;
-      // Also allow slight overlap near scene edges using global progress
       let opacity = textOpacity(block, sceneProgress, active);
       if (!active && scene) {
-        // Soft carry while leaving/entering
         const near =
           progress > scene.start - 0.02 && progress < scene.end + 0.02;
         if (near) {
@@ -84,16 +109,35 @@ export function StoryOverlay() {
     <div className="pointer-events-none absolute inset-0 z-10">
       {/* Top brand whisper — not a navbar */}
       <div className="absolute left-0 right-0 top-0 flex items-start justify-between px-5 pt-5 sm:px-8 sm:pt-7">
-        <div className="font-display text-sm tracking-[0.28em] text-[var(--brand-mist)]/70 sm:text-base">
+        <div
+          className="font-display text-sm tracking-[0.28em] sm:text-base"
+          style={{
+            color: brightScene
+              ? "color-mix(in srgb, var(--brand-ink) 75%, transparent)"
+              : "color-mix(in srgb, var(--brand-mist) 70%, transparent)",
+          }}
+        >
           VISTARA
         </div>
-        <div className="font-sans text-[10px] uppercase tracking-[0.22em] text-[var(--brand-stone)]/60 sm:text-[11px]">
+        <div
+          className="font-sans text-[10px] uppercase tracking-[0.22em] sm:text-[11px]"
+          style={{
+            color: brightScene
+              ? "color-mix(in srgb, var(--brand-concrete) 70%, transparent)"
+              : "color-mix(in srgb, var(--brand-stone) 60%, transparent)",
+          }}
+        >
           From land to dream home
         </div>
       </div>
 
       {blocks.map(({ block, opacity }) => (
-        <TextBlock key={block.id} block={block} opacity={opacity} />
+        <TextBlock
+          key={block.id}
+          block={block}
+          opacity={opacity}
+          brightScene={brightScene}
+        />
       ))}
 
       {/* End-state caption for Scene 5 */}
@@ -104,7 +148,10 @@ export function StoryOverlay() {
           transform: `translateY(${(1 - clamp((progress - 0.94) / 0.05)) * 12}px)`,
         }}
       >
-        <p className="max-w-sm text-center font-sans text-[11px] uppercase tracking-[0.24em] text-[var(--brand-stone)] sm:text-xs">
+        <p
+          className="max-w-sm text-center font-sans text-[11px] uppercase tracking-[0.24em] sm:text-xs"
+          style={{ color: "var(--brand-concrete)" }}
+        >
           The structure is ready.
           <span className="mt-2 block tracking-[0.2em]">Now we make it a home.</span>
         </p>

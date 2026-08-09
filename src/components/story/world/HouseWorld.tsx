@@ -39,19 +39,29 @@ function SceneAtmosphere({
 
   useFrame(() => {
     const brightness = phasesRef.current.envBrightness;
-    bg.setRGB(
-      0.04 + brightness * 0.55,
-      0.04 + brightness * 0.52,
-      0.045 + brightness * 0.48,
-    );
+    const interior = phasesRef.current.enterInterior;
+
+    // Exterior: charcoal → soft stone; Interior: warmer, less washed-out
+    const r = 0.04 + brightness * 0.42 + interior * 0.18;
+    const g = 0.04 + brightness * 0.4 + interior * 0.16;
+    const b = 0.045 + brightness * 0.36 + interior * 0.12;
+    bg.setRGB(r, g, b);
+
     if (fogRef.current) {
       fogRef.current.color.copy(bg);
-      fogRef.current.near = 10 + brightness * 8;
-      fogRef.current.far = 40 + brightness * 30;
+      fogRef.current.near = interior > 0.2 ? 4 : 10 + brightness * 8;
+      fogRef.current.far = interior > 0.2 ? 18 : 40 + brightness * 30;
     }
-    if (ambient.current) ambient.current.intensity = 0.15 + brightness * 0.55;
-    if (key.current) key.current.intensity = 0.35 + brightness * 1.4;
-    if (fill.current) fill.current.intensity = 0.1 + brightness * 0.35;
+    if (ambient.current) {
+      ambient.current.intensity = 0.15 + brightness * 0.45 + interior * 0.2;
+    }
+    if (key.current) {
+      key.current.intensity =
+        (0.35 + brightness * 1.1) * (1 - interior * 0.55);
+    }
+    if (fill.current) {
+      fill.current.intensity = 0.1 + brightness * 0.3 + interior * 0.15;
+    }
   });
 
   return (
@@ -92,7 +102,9 @@ export function HouseWorld() {
     flagsRef.current.reducedMotion = frame.current.reducedMotion;
     if (shadows.current) {
       shadows.current.visible =
-        !frame.current.isMobile && frame.current.phases.envBrightness > 0.25;
+        !frame.current.isMobile &&
+        frame.current.phases.envBrightness > 0.25 &&
+        frame.current.phases.enterInterior < 0.4;
     }
   });
 

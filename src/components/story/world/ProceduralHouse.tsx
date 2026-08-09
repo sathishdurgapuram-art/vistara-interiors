@@ -31,16 +31,38 @@ function useEdges(geometry: THREE.BufferGeometry) {
   return useMemo(() => new THREE.EdgesGeometry(geometry, 20), [geometry]);
 }
 
+function growFromGround(
+  obj: THREE.Object3D | null,
+  fullHeight: number,
+  amount: number,
+  baseY = 0,
+) {
+  if (!obj) return;
+  const t = Math.max(0.001, amount);
+  obj.scale.y = t;
+  obj.position.y = baseY + (fullHeight * t) / 2;
+}
+
 export function ProceduralHouse({ phasesRef, progressRef, flagsRef }: Props) {
   const doorRef = useRef<THREE.Mesh>(null);
   const wireGroup = useRef<THREE.Group>(null);
+  const wireFloor = useRef<THREE.LineSegments>(null);
+  const wireFront = useRef<THREE.LineSegments>(null);
+  const wireBack = useRef<THREE.LineSegments>(null);
+  const wireLeft = useRef<THREE.LineSegments>(null);
+  const wireRight = useRef<THREE.LineSegments>(null);
+  const wireRoof = useRef<THREE.LineSegments>(null);
   const foundationRef = useRef<THREE.Mesh>(null);
   const columnsRef = useRef<THREE.Group>(null);
   const wallsRef = useRef<THREE.Group>(null);
+  const frontWallRef = useRef<THREE.Group>(null);
   const windowsRef = useRef<THREE.Group>(null);
   const roofRef = useRef<THREE.Mesh>(null);
   const scaffoldRef = useRef<THREE.Group>(null);
   const doorGroup = useRef<THREE.Group>(null);
+
+  const sidePanelWidth = (HOUSE.width - HOUSE.doorWidth) / 2;
+  const lintelHeight = HOUSE.wallHeight - HOUSE.doorHeight;
 
   const floorGeo = useMemo(
     () => new THREE.BoxGeometry(HOUSE.width, 0.08, HOUSE.depth),
@@ -54,6 +76,16 @@ export function ProceduralHouse({ phasesRef, progressRef, flagsRef }: Props) {
     () =>
       new THREE.BoxGeometry(HOUSE.wallThickness, HOUSE.wallHeight, HOUSE.depth),
     [],
+  );
+  const frontSideGeo = useMemo(
+    () =>
+      new THREE.BoxGeometry(sidePanelWidth, HOUSE.wallHeight, HOUSE.wallThickness),
+    [sidePanelWidth],
+  );
+  const lintelGeo = useMemo(
+    () =>
+      new THREE.BoxGeometry(HOUSE.doorWidth, lintelHeight, HOUSE.wallThickness),
+    [lintelHeight],
   );
   const roofGeo = useMemo(() => {
     const shape = new THREE.Shape();
@@ -103,6 +135,7 @@ export function ProceduralHouse({ phasesRef, progressRef, flagsRef }: Props) {
         metalness: 0.05,
         transparent: true,
         opacity: 1,
+        side: THREE.DoubleSide,
       }),
     [],
   );
@@ -137,11 +170,22 @@ export function ProceduralHouse({ phasesRef, progressRef, flagsRef }: Props) {
 
     if (wireGroup.current) {
       wireGroup.current.visible = phases.wireframeOpacity > 0.01;
-      wireGroup.current.traverse((obj) => {
-        if ((obj as THREE.Object3D & { isLineSegments?: boolean }).isLineSegments) {
-          obj.scale.y = Math.max(0.01, phases.dreamDraw);
-        }
-      });
+    }
+
+    // Dream sketch: grow walls upward from the ground (floor stays put)
+    const draw = phases.dreamDraw;
+    if (wireFloor.current) {
+      wireFloor.current.scale.set(1, 1, 1);
+      wireFloor.current.position.y = 0.04;
+    }
+    growFromGround(wireFront.current, HOUSE.wallHeight, draw);
+    growFromGround(wireBack.current, HOUSE.wallHeight, draw);
+    growFromGround(wireLeft.current, HOUSE.wallHeight, draw);
+    growFromGround(wireRight.current, HOUSE.wallHeight, draw);
+    if (wireRoof.current) {
+      const roofT = Math.max(0.001, clamp((draw - 0.55) / 0.45));
+      wireRoof.current.scale.y = roofT;
+      wireRoof.current.position.y = HOUSE.wallHeight * Math.max(draw, 0.01);
     }
 
     if (doorRef.current) {
@@ -182,22 +226,41 @@ export function ProceduralHouse({ phasesRef, progressRef, flagsRef }: Props) {
 
     if (wallsRef.current) {
       wallsRef.current.visible = wallScaleY > 0.01;
-      const wallY = (HOUSE.wallHeight * wallScaleY) / 2;
+      // children: back, left, right, floor (front is separate with door gap)
       wallsRef.current.children.forEach((child, i) => {
-        if (i < 4) {
-          child.scale.y = Math.max(0.001, wallScaleY);
-          child.position.y = wallY;
+        if (i < 3) {
+          growFromGround(child, HOUSE.wallHeight, wallScaleY);
         } else {
-          // floor slab
           child.scale.y = Math.max(0.2, slabH || riseWalls);
+          child.position.y = 0.04;
         }
       });
+    }
+
+    if (frontWallRef.current) {
+      frontWallRef.current.visible = wallScaleY > 0.01;
+      const left = frontWallRef.current.children[0];
+      const right = frontWallRef.current.children[1];
+      const lintel = frontWallRef.current.children[2];
+      growFromGround(left, HOUSE.wallHeight, wallScaleY);
+      growFromGround(right, HOUSE.wallHeight, wallScaleY);
+      if (lintel) {
+        const lintelReveal = clamp(
+          (wallScaleY * HOUSE.wallHeight - HOUSE.doorHeight) / Math.max(0.001, lintelHeight),
+        );
+        lintel.visible = lintelReveal > 0.02;
+        lintel.scale.y = Math.max(0.001, lintelReveal);
+        lintel.position.y =
+          HOUSE.doorHeight + (lintelHeight * Math.max(0.001, lintelReveal)) / 2;
+      }
     }
 
     if (windowsRef.current) {
       const winScale = Math.max(windowsH, progress < 0.62 ? riseWalls : 0);
       windowsRef.current.visible = winScale > 0.05;
-      windowsRef.current.scale.y = Math.max(0.001, winScale);
+      windowsRef.current.children.forEach((child) => {
+        child.scale.y = Math.max(0.001, winScale);
+      });
     }
 
     if (doorGroup.current) {
@@ -222,15 +285,48 @@ export function ProceduralHouse({ phasesRef, progressRef, flagsRef }: Props) {
     }
   });
 
+  const leftPanelX = -HOUSE.width / 2 + sidePanelWidth / 2;
+  const rightPanelX = HOUSE.width / 2 - sidePanelWidth / 2;
+
   return (
     <group>
       <group ref={wireGroup}>
-        <lineSegments geometry={floorEdges} material={wireMat} position={[0, 0.04, 0]} />
-        <lineSegments geometry={wallEdges} material={wireMat} position={[0, HOUSE.wallHeight / 2, HOUSE.depth / 2]} />
-        <lineSegments geometry={wallEdges} material={wireMat} position={[0, HOUSE.wallHeight / 2, -HOUSE.depth / 2]} />
-        <lineSegments geometry={sideEdges} material={wireMat} position={[-HOUSE.width / 2, HOUSE.wallHeight / 2, 0]} />
-        <lineSegments geometry={sideEdges} material={wireMat} position={[HOUSE.width / 2, HOUSE.wallHeight / 2, 0]} />
-        <lineSegments geometry={roofEdges} material={wireMat} position={[0, HOUSE.wallHeight, 0]} />
+        <lineSegments
+          ref={wireFloor}
+          geometry={floorEdges}
+          material={wireMat}
+          position={[0, 0.04, 0]}
+        />
+        <lineSegments
+          ref={wireFront}
+          geometry={wallEdges}
+          material={wireMat}
+          position={[0, HOUSE.wallHeight / 2, HOUSE.depth / 2]}
+        />
+        <lineSegments
+          ref={wireBack}
+          geometry={wallEdges}
+          material={wireMat}
+          position={[0, HOUSE.wallHeight / 2, -HOUSE.depth / 2]}
+        />
+        <lineSegments
+          ref={wireLeft}
+          geometry={sideEdges}
+          material={wireMat}
+          position={[-HOUSE.width / 2, HOUSE.wallHeight / 2, 0]}
+        />
+        <lineSegments
+          ref={wireRight}
+          geometry={sideEdges}
+          material={wireMat}
+          position={[HOUSE.width / 2, HOUSE.wallHeight / 2, 0]}
+        />
+        <lineSegments
+          ref={wireRoof}
+          geometry={roofEdges}
+          material={wireMat}
+          position={[0, HOUSE.wallHeight, 0]}
+        />
         <DoorWire material={wireMat} />
       </group>
 
@@ -252,11 +348,41 @@ export function ProceduralHouse({ phasesRef, progressRef, flagsRef }: Props) {
         ))}
       </group>
 
+      {/* Front wall with door opening — required for camera entry */}
+      <group ref={frontWallRef}>
+        <mesh
+          geometry={frontSideGeo}
+          material={solidMat}
+          position={[leftPanelX, HOUSE.wallHeight / 2, HOUSE.depth / 2]}
+        />
+        <mesh
+          geometry={frontSideGeo}
+          material={solidMat}
+          position={[rightPanelX, HOUSE.wallHeight / 2, HOUSE.depth / 2]}
+        />
+        <mesh
+          geometry={lintelGeo}
+          material={solidMat}
+          position={[0, HOUSE.doorHeight + lintelHeight / 2, HOUSE.depth / 2]}
+        />
+      </group>
+
       <group ref={wallsRef}>
-        <mesh geometry={wallGeo} material={solidMat} position={[0, HOUSE.wallHeight / 2, HOUSE.depth / 2]} />
-        <mesh geometry={wallGeo} material={solidMat} position={[0, HOUSE.wallHeight / 2, -HOUSE.depth / 2]} />
-        <mesh geometry={sideWallGeo} material={solidMat} position={[-HOUSE.width / 2, HOUSE.wallHeight / 2, 0]} />
-        <mesh geometry={sideWallGeo} material={solidMat} position={[HOUSE.width / 2, HOUSE.wallHeight / 2, 0]} />
+        <mesh
+          geometry={wallGeo}
+          material={solidMat}
+          position={[0, HOUSE.wallHeight / 2, -HOUSE.depth / 2]}
+        />
+        <mesh
+          geometry={sideWallGeo}
+          material={solidMat}
+          position={[-HOUSE.width / 2, HOUSE.wallHeight / 2, 0]}
+        />
+        <mesh
+          geometry={sideWallGeo}
+          material={solidMat}
+          position={[HOUSE.width / 2, HOUSE.wallHeight / 2, 0]}
+        />
         <mesh geometry={floorGeo} material={solidMat} position={[0, 0.04, 0]} />
       </group>
 
@@ -280,10 +406,20 @@ export function ProceduralHouse({ phasesRef, progressRef, flagsRef }: Props) {
         ))}
       </group>
 
-      <group ref={doorGroup} position={[-HOUSE.doorWidth / 2, 0, HOUSE.depth / 2 + 0.02]}>
-        <mesh ref={doorRef} position={[HOUSE.doorWidth / 2, HOUSE.doorHeight / 2, 0]}>
+      <group
+        ref={doorGroup}
+        position={[-HOUSE.doorWidth / 2, 0, HOUSE.depth / 2 + 0.02]}
+      >
+        <mesh
+          ref={doorRef}
+          position={[HOUSE.doorWidth / 2, HOUSE.doorHeight / 2, 0]}
+        >
           <boxGeometry args={[HOUSE.doorWidth, HOUSE.doorHeight, 0.08]} />
-          <meshStandardMaterial color="#5c4a38" roughness={0.7} metalness={0.05} />
+          <meshStandardMaterial
+            color="#5c4a38"
+            roughness={0.7}
+            metalness={0.05}
+          />
         </mesh>
       </group>
 
@@ -315,7 +451,10 @@ function DoorWire({ material }: { material: THREE.LineBasicMaterial }) {
     return new THREE.BufferGeometry().setFromPoints(pts);
   }, []);
 
-  const line = useMemo(() => new THREE.Line(geometry, material), [geometry, material]);
+  const line = useMemo(
+    () => new THREE.Line(geometry, material),
+    [geometry, material],
+  );
   return <primitive object={line} position={[0, 0, HOUSE.depth / 2 + 0.02]} />;
 }
 
@@ -378,7 +517,12 @@ export function DreamPointLight({
 
   return (
     <group>
-      <pointLight ref={light} position={[0, 1.2, 0]} color="#f0e6d2" distance={20} />
+      <pointLight
+        ref={light}
+        position={[0, 1.2, 0]}
+        color="#f0e6d2"
+        distance={20}
+      />
       <mesh ref={orb} position={[0, 1.2, 0]}>
         <sphereGeometry args={[1, 16, 16]} />
         <meshBasicMaterial color="#f5efe4" transparent opacity={0} />

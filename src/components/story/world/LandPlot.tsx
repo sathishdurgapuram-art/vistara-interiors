@@ -80,25 +80,26 @@ export function LandPlot({ phasesRef, flagsRef }: Props) {
   useFrame(({ clock }) => {
     const phases = phasesRef.current;
     const o = phases.landOpacity;
-    terrainMat.opacity = o * 0.85;
-    plotMat.opacity = o;
-    roadMat.opacity = o * phases.landHighlight;
-    lineMat.opacity = o * Math.min(1, phases.landReveal * 1.4);
+    terrainMat.opacity = Math.min(1, o * 0.95);
+    plotMat.opacity = Math.min(1, o * 1.05);
+    roadMat.opacity = Math.min(1, o * phases.landHighlight);
+    lineMat.opacity = Math.min(1, o * Math.min(1, phases.landReveal * 1.5 + 0.15));
 
-    const flatten = 1 - phases.landToGrid * 0.85;
+    const flatten = 1 - phases.landToGrid * 0.9;
     if (group.current) {
       group.current.visible = o > 0.01;
-      group.current.scale.y = Math.max(0.05, flatten);
+      group.current.scale.y = Math.max(0.08, flatten);
     }
 
     if (marker.current) {
-      marker.current.position.y = 0.4 + Math.sin(clock.elapsedTime * 1.4) * 0.08;
+      marker.current.visible = o * phases.landHighlight > 0.05;
+      marker.current.position.y = 0.45 + Math.sin(clock.elapsedTime * 1.4) * 0.08;
       (marker.current.material as THREE.MeshStandardMaterial).opacity =
-        o * phases.landHighlight;
+        Math.min(1, o * phases.landHighlight * 1.2);
     }
 
     const c = new THREE.Color().lerpColors(
-      new THREE.Color("#8a9168"),
+      new THREE.Color("#7f8a5e"),
       new THREE.Color("#d8d2c4"),
       phases.landToGrid,
     );

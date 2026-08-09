@@ -89,11 +89,11 @@ export const storyConfig: StoryConfig = {
     { progress: 0.62, position: [9, 1.6, 10], target: [0, 0.8, 0], fov: 38 },
     { progress: 0.72, position: [8, 3.5, 9], target: [0, 1.5, 0], fov: 36 },
     { progress: 0.8, position: [7, 3.8, 8], target: [0, 1.6, 0], fov: 34 },
-    // Scene 5 — approach door and enter
+    // Scene 5 — approach door and enter (stop inside the living room)
     { progress: 0.84, position: [0, 1.6, 7], target: [0, 1.5, 0], fov: 42 },
-    { progress: 0.9, position: [0, 1.55, 3.2], target: [0, 1.5, -1], fov: 48 },
-    { progress: 0.95, position: [0, 1.55, 0.4], target: [0, 1.5, -4], fov: 55 },
-    { progress: 1, position: [0, 1.55, -2.2], target: [0, 1.45, -6], fov: 52 },
+    { progress: 0.9, position: [0, 1.55, 3.4], target: [0, 1.5, -1], fov: 48 },
+    { progress: 0.95, position: [0, 1.55, 1.0], target: [0, 1.45, -3.2], fov: 52 },
+    { progress: 1, position: [0, 1.55, -0.4], target: [0, 1.4, -4.2], fov: 50 },
   ],
 };
 
