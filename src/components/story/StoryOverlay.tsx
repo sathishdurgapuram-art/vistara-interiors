@@ -1,0 +1,155 @@
+"use client";
+
+import { useMemo } from "react";
+import { storyConfig } from "@/lib/story/config";
+import { useStoryProgress } from "@/lib/story/store";
+import { clamp, invLerp, smoothstep } from "@/lib/animations/math";
+import type { StoryTextBlock } from "@/lib/story/types";
+
+function textOpacity(block: StoryTextBlock, sceneProgress: number, active: boolean) {
+  if (!active) return 0;
+  const appear = smoothstep(block.appearAt, block.appearAt + 0.12, sceneProgress);
+  const fade =
+    block.fadeAt >= 1
+      ? 1
+      : 1 - smoothstep(block.fadeAt, Math.min(1, block.fadeAt + 0.1), sceneProgress);
+  return clamp(appear * fade);
+}
+
+function TextBlock({
+  block,
+  opacity,
+}: {
+  block: StoryTextBlock;
+  opacity: number;
+}) {
+  if (opacity < 0.01) return null;
+
+  return (
+    <div
+      className="pointer-events-none absolute inset-x-0 top-[12%] z-20 flex justify-center px-6 sm:top-[14%] md:top-[16%]"
+      style={{
+        opacity,
+        transform: `translateY(${(1 - opacity) * 18}px)`,
+        transition: "none",
+      }}
+      aria-hidden={opacity < 0.2}
+    >
+      <div className="max-w-xl text-center">
+        <h2 className="font-display text-[clamp(1.75rem,5vw,3.4rem)] leading-[1.08] tracking-[0.04em] text-[var(--brand-mist)]">
+          {block.title.map((line) => (
+            <span key={line} className="block">
+              {line}
+            </span>
+          ))}
+        </h2>
+        {block.secondary && (
+          <p className="mt-5 font-sans text-[clamp(0.85rem,2vw,1.05rem)] tracking-[0.18em] text-[var(--brand-stone)] uppercase">
+            {block.secondary}
+          </p>
+        )}
+        {block.supporting && (
+          <p className="mx-auto mt-4 max-w-md font-sans text-sm leading-relaxed text-[var(--brand-stone)]/80 sm:text-[0.95rem]">
+            {block.supporting}
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
+export function StoryOverlay() {
+  const { progress, sceneId, sceneProgress, isMobile } = useStoryProgress();
+
+  const blocks = useMemo(() => {
+    return storyConfig.texts.map((block) => {
+      const scene = storyConfig.scenes.find((s) => s.id === block.scene);
+      const active = sceneId === block.scene;
+      // Also allow slight overlap near scene edges using global progress
+      let opacity = textOpacity(block, sceneProgress, active);
+      if (!active && scene) {
+        // Soft carry while leaving/entering
+        const near =
+          progress > scene.start - 0.02 && progress < scene.end + 0.02;
+        if (near) {
+          const local = invLerp(scene.start, scene.end, progress);
+          opacity = Math.max(opacity, textOpacity(block, local, true) * 0.5);
+        }
+      }
+      return { block, opacity };
+    });
+  }, [progress, sceneId, sceneProgress]);
+
+  return (
+    <div className="pointer-events-none absolute inset-0 z-10">
+      {/* Top brand whisper — not a navbar */}
+      <div className="absolute left-0 right-0 top-0 flex items-start justify-between px-5 pt-5 sm:px-8 sm:pt-7">
+        <div className="font-display text-sm tracking-[0.28em] text-[var(--brand-mist)]/70 sm:text-base">
+          VISTARA
+        </div>
+        <div className="font-sans text-[10px] uppercase tracking-[0.22em] text-[var(--brand-stone)]/60 sm:text-[11px]">
+          From land to dream home
+        </div>
+      </div>
+
+      {blocks.map(({ block, opacity }) => (
+        <TextBlock key={block.id} block={block} opacity={opacity} />
+      ))}
+
+      {/* End-state caption for Scene 5 */}
+      <div
+        className="absolute inset-x-0 bottom-[14%] flex justify-center px-6"
+        style={{
+          opacity: clamp((progress - 0.94) / 0.05),
+          transform: `translateY(${(1 - clamp((progress - 0.94) / 0.05)) * 12}px)`,
+        }}
+      >
+        <p className="max-w-sm text-center font-sans text-[11px] uppercase tracking-[0.24em] text-[var(--brand-stone)] sm:text-xs">
+          The structure is ready.
+          <span className="mt-2 block tracking-[0.2em]">Now we make it a home.</span>
+        </p>
+      </div>
+
+      {/* Scroll cue — only early in journey */}
+      <div
+        className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2"
+        style={{ opacity: clamp(1 - progress * 8) }}
+      >
+        <span className="font-sans text-[10px] uppercase tracking-[0.28em] text-[var(--brand-stone)]/70">
+          Scroll to begin
+        </span>
+        <span className="story-scroll-line h-10 w-px bg-[var(--brand-stone)]/50" />
+      </div>
+
+      {/* Progress ticks */}
+      <div
+        className="absolute right-4 top-1/2 hidden -translate-y-1/2 flex-col gap-2 sm:right-6 md:flex"
+        aria-hidden
+      >
+        {storyConfig.scenes.map((scene) => {
+          const active = sceneId === scene.id;
+          const filled = progress >= scene.end;
+          return (
+            <span
+              key={scene.id}
+              className="block h-1.5 w-1.5 rounded-full transition-none"
+              style={{
+                background: active || filled
+                  ? "var(--brand-brass)"
+                  : "var(--brand-stone)",
+                opacity: active ? 1 : filled ? 0.7 : 0.35,
+                transform: active ? "scale(1.35)" : "scale(1)",
+              }}
+            />
+          );
+        })}
+      </div>
+
+      {isMobile && (
+        <div className="sr-only" aria-live="polite">
+          Scene: {sceneId}
+        </div>
+      )}
+    </div>
+  );
+}

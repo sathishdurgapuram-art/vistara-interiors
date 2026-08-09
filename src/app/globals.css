@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+:root {
+  /* Client brand tokens — replace freely */
+  --brand-ink: #0b0b0c;
+  --brand-charcoal: #141416;
+  --brand-mist: #e7e1d6;
+  --brand-sand: #d8cdb8;
+  --brand-stone: #9c9386;
+  --brand-concrete: #6e6860;
+  --brand-brass: #a8895a;
+  --brand-blueprint: #173447;
+  --brand-blueprint-line: #8ec5d8;
+  --brand-interior: #f3ece2;
+
+  --background: var(--brand-ink);
+  --foreground: var(--brand-mist);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+html,
+body {
+  background: var(--brand-ink);
+  color: var(--brand-mist);
+  min-height: 100%;
+}
+
+body {
+  font-family: var(--font-body), "Segoe UI", sans-serif;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display), "Times New Roman", serif;
+  font-weight: 400;
+}
+
+.font-sans {
+  font-family: var(--font-body), "Segoe UI", sans-serif;
+  font-weight: 400;
+}
+
+/* Cinematic grain overlay */
+.story-grain {
+  opacity: 0.045;
+  mix-blend-mode: overlay;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+.dream-vignette {
+  background: radial-gradient(
+    ellipse at center,
+    transparent 35%,
+    rgba(0, 0, 0, 0.55) 100%
+  );
+}
+
+.story-scroll-line {
+  transform-origin: top center;
+  animation: scrollPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes scrollPulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scaleY(0.55);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scaleY(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .story-scroll-line {
+    animation: none;
+  }
+}
+
+/* Lenis */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--brand-brass) 40%, transparent);
+  color: var(--brand-mist);
+}
