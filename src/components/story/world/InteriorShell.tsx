@@ -6,17 +6,22 @@ import * as THREE from "three";
 import type { StoryPhases } from "@/lib/animations/phases";
 import { HOUSE } from "./ProceduralHouse";
 
+type Flags = { isMobile: boolean; reducedMotion: boolean };
+
 type Props = {
-  phases: StoryPhases;
-  isMobile: boolean;
+  phasesRef: React.MutableRefObject<StoryPhases>;
+  flagsRef: React.MutableRefObject<Flags>;
 };
 
 /**
  * Unfinished living-room shell — Scene 5 end state.
  * Placeholder geometry designed to be replaced with a detailed interior GLB later.
  */
-export function InteriorShell({ phases, isMobile }: Props) {
+export function InteriorShell({ phasesRef, flagsRef }: Props) {
   const group = useRef<THREE.Group>(null);
+  const keyLight = useRef<THREE.PointLight>(null);
+  const windowLight = useRef<THREE.PointLight>(null);
+  const kitchenZone = useRef<THREE.Mesh>(null);
 
   const wallMat = useMemo(
     () =>
@@ -53,24 +58,26 @@ export function InteriorShell({ phases, isMobile }: Props) {
   );
 
   useFrame(() => {
-    const o = phases.interiorOpacity;
+    const o = phasesRef.current.interiorOpacity;
     wallMat.opacity = o;
     floorMat.opacity = o;
     windowLightMat.opacity = 0.35 + o * 0.4;
+    if (group.current) group.current.visible = o > 0.02;
+    if (keyLight.current) keyLight.current.intensity = o * 1.8;
+    if (windowLight.current) windowLight.current.intensity = o * 2.2;
+    if (kitchenZone.current) {
+      (kitchenZone.current.material as THREE.MeshStandardMaterial).opacity =
+        o * 0.45;
+    }
   });
 
-  // Interior is the inside of the house, slightly inset
   const iw = HOUSE.width - 0.4;
   const id = HOUSE.depth - 0.4;
   const ih = HOUSE.wallHeight - 0.1;
+  const isMobile = flagsRef.current.isMobile;
 
   return (
-    <group
-      ref={group}
-      position={[0, 0, 0]}
-      visible={phases.interiorOpacity > 0.02}
-    >
-      {/* Floor */}
+    <group ref={group} position={[0, 0, 0]}>
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, 0.08, -0.2]}
@@ -80,12 +87,10 @@ export function InteriorShell({ phases, isMobile }: Props) {
         <planeGeometry args={[iw, id]} />
       </mesh>
 
-      {/* Back wall */}
       <mesh position={[0, ih / 2, -HOUSE.depth / 2 + 0.22]} material={wallMat}>
         <boxGeometry args={[iw, ih, 0.1]} />
       </mesh>
 
-      {/* Left / right walls (open toward entrance) */}
       <mesh position={[-HOUSE.width / 2 + 0.22, ih / 2, -0.2]} material={wallMat}>
         <boxGeometry args={[0.1, ih, id]} />
       </mesh>
@@ -93,16 +98,10 @@ export function InteriorShell({ phases, isMobile }: Props) {
         <boxGeometry args={[0.1, ih, id]} />
       </mesh>
 
-      {/* Ceiling slab hint */}
-      <mesh
-        position={[0, ih - 0.05, -0.2]}
-        material={wallMat}
-        rotation={[Math.PI, 0, 0]}
-      >
+      <mesh position={[0, ih - 0.05, -0.2]} material={wallMat} rotation={[Math.PI, 0, 0]}>
         <planeGeometry args={[iw, id]} />
       </mesh>
 
-      {/* Large rear windows — soft natural light plane */}
       <mesh position={[-1.8, 1.6, -HOUSE.depth / 2 + 0.28]} material={windowLightMat}>
         <planeGeometry args={[2.2, 1.6]} />
       </mesh>
@@ -110,27 +109,22 @@ export function InteriorShell({ phases, isMobile }: Props) {
         <planeGeometry args={[2.2, 1.6]} />
       </mesh>
 
-      {/* Empty kitchen zone outline on floor */}
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[2.2, 0.09, -1.1]}>
+      <mesh ref={kitchenZone} rotation={[-Math.PI / 2, 0, 0]} position={[2.2, 0.09, -1.1]}>
         <planeGeometry args={[2.4, 1.8]} />
-        <meshStandardMaterial
-          color="#b7aa98"
-          transparent
-          opacity={phases.interiorOpacity * 0.45}
-          roughness={1}
-        />
+        <meshStandardMaterial color="#b7aa98" transparent opacity={0.45} roughness={1} />
       </mesh>
 
-      {/* Soft interior key light */}
       <pointLight
+        ref={keyLight}
         position={[0, 2.4, -1]}
-        intensity={phases.interiorOpacity * 1.8}
+        intensity={0}
         color="#fff4e5"
         distance={12}
       />
       <pointLight
+        ref={windowLight}
         position={[0, 1.6, -HOUSE.depth / 2 + 0.6]}
-        intensity={phases.interiorOpacity * 2.2}
+        intensity={0}
         color="#fff8ee"
         distance={10}
       />

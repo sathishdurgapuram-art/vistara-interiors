@@ -8,22 +8,26 @@ import { storyConfig } from "@/lib/story/config";
 import { lerp } from "@/lib/animations/math";
 
 type Props = {
-  progress: number;
-  reducedMotion: boolean;
+  progressRef: React.MutableRefObject<number>;
+  reducedMotionRef: React.MutableRefObject<{
+    isMobile: boolean;
+    reducedMotion: boolean;
+  }>;
 };
 
-export function CameraController({ progress, reducedMotion }: Props) {
+export function CameraController({ progressRef, reducedMotionRef }: Props) {
   const { camera } = useThree();
   const target = useRef(new THREE.Vector3());
   const tmpPos = useRef(new THREE.Vector3());
   const look = useRef(new THREE.Vector3());
 
   useFrame((_, delta) => {
-    const pose = sampleCameraPath(storyConfig.camera, progress);
+    const pose = sampleCameraPath(storyConfig.camera, progressRef.current);
     tmpPos.current.set(...pose.position);
     look.current.set(...pose.target);
 
-    const damp = reducedMotion ? 1 : 1 - Math.exp(-3.2 * delta);
+    const reduced = reducedMotionRef.current.reducedMotion;
+    const damp = reduced ? 1 : 1 - Math.exp(-3.2 * delta);
     camera.position.lerp(tmpPos.current, damp);
     target.current.lerp(look.current, damp);
     camera.lookAt(target.current);

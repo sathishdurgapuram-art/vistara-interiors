@@ -1,56 +1,77 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useRef } from "react";
 import { ContactShadows } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
-import { useStoryProgress } from "@/lib/story/store";
-import { computePhases } from "@/lib/animations/phases";
+import { useStoryFrameState } from "@/lib/story/useStoryFrameState";
 import { CameraController } from "./CameraController";
 import { DreamPointLight, ProceduralHouse } from "./ProceduralHouse";
 import { LandPlot } from "./LandPlot";
 import { BlueprintLines } from "./BlueprintLines";
 import { InteriorShell } from "./InteriorShell";
+import type { StoryPhases } from "@/lib/animations/phases";
+import { computePhases } from "@/lib/animations/phases";
 
-function ArchitecturalGrid({ opacity }: { opacity: number }) {
-  return (
-    <gridHelper
-      args={[60, 60, "#2a2a2c", "#1a1a1c"]}
-      position={[0, -0.01, 0]}
-      visible={opacity > 0.02}
-    />
-  );
+function ArchitecturalGrid({
+  phasesRef,
+}: {
+  phasesRef: React.MutableRefObject<StoryPhases>;
+}) {
+  const ref = useRef<THREE.GridHelper>(null);
+  useFrame(() => {
+    if (!ref.current) return;
+    ref.current.visible = 1 - phasesRef.current.landReveal * 0.7 > 0.02;
+  });
+  return <gridHelper ref={ref} args={[60, 60, "#2a2a2c", "#1a1a1c"]} position={[0, -0.01, 0]} />;
 }
 
-function SceneAtmosphere({ brightness }: { brightness: number }) {
-  const bg = useMemo(() => new THREE.Color(), []);
-  const fog = useMemo(() => new THREE.Fog("#0b0b0c", 12, 48), []);
+function SceneAtmosphere({
+  phasesRef,
+}: {
+  phasesRef: React.MutableRefObject<StoryPhases>;
+}) {
+  const bg = useMemo(() => new THREE.Color("#0b0b0c"), []);
+  const ambient = useRef<THREE.AmbientLight>(null);
+  const key = useRef<THREE.DirectionalLight>(null);
+  const fill = useRef<THREE.DirectionalLight>(null);
+  const fogRef = useRef<THREE.Fog>(null);
 
-  // Dark cinematic → brighter architectural
-  bg.setRGB(
-    0.04 + brightness * 0.55,
-    0.04 + brightness * 0.52,
-    0.045 + brightness * 0.48,
-  );
-  fog.color.copy(bg);
-  fog.near = 10 + brightness * 8;
-  fog.far = 40 + brightness * 30;
+  useFrame(() => {
+    const brightness = phasesRef.current.envBrightness;
+    bg.setRGB(
+      0.04 + brightness * 0.55,
+      0.04 + brightness * 0.52,
+      0.045 + brightness * 0.48,
+    );
+    if (fogRef.current) {
+      fogRef.current.color.copy(bg);
+      fogRef.current.near = 10 + brightness * 8;
+      fogRef.current.far = 40 + brightness * 30;
+    }
+    if (ambient.current) ambient.current.intensity = 0.15 + brightness * 0.55;
+    if (key.current) key.current.intensity = 0.35 + brightness * 1.4;
+    if (fill.current) fill.current.intensity = 0.1 + brightness * 0.35;
+  });
 
   return (
     <>
-      <color attach="background" args={[bg.r, bg.g, bg.b]} />
-      <fog attach="fog" args={[fog.color, fog.near, fog.far]} />
-      <ambientLight intensity={0.15 + brightness * 0.55} color="#f2ebe0" />
+      <color attach="background" args={[0.04, 0.04, 0.045]} />
+      <fog ref={fogRef} attach="fog" args={["#0b0b0c", 12, 48]} />
+      <ambientLight ref={ambient} intensity={0.2} color="#f2ebe0" />
       <directionalLight
+        ref={key}
         position={[8, 14, 6]}
-        intensity={0.35 + brightness * 1.4}
+        intensity={0.5}
         color="#fff6ea"
         castShadow
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
       <directionalLight
+        ref={fill}
         position={[-6, 6, -4]}
-        intensity={0.1 + brightness * 0.35}
+        intensity={0.15}
         color="#c9d4e0"
       />
     </>
@@ -58,35 +79,52 @@ function SceneAtmosphere({ brightness }: { brightness: number }) {
 }
 
 export function HouseWorld() {
-  const { progress, isMobile, reducedMotion } = useStoryProgress();
-  const phases = useMemo(() => computePhases(progress), [progress]);
+  const frame = useStoryFrameState();
+  const phasesRef = useRef(computePhases(0));
+  const progressRef = useRef(0);
+  const flagsRef = useRef({ isMobile: false, reducedMotion: false });
+  const shadows = useRef<THREE.Group>(null);
+
+  useFrame(() => {
+    phasesRef.current = frame.current.phases;
+    progressRef.current = frame.current.progress;
+    flagsRef.current.isMobile = frame.current.isMobile;
+    flagsRef.current.reducedMotion = frame.current.reducedMotion;
+    if (shadows.current) {
+      shadows.current.visible =
+        !frame.current.isMobile && frame.current.phases.envBrightness > 0.25;
+    }
+  });
 
   return (
     <>
-      <CameraController progress={progress} reducedMotion={reducedMotion} />
-      <SceneAtmosphere brightness={phases.envBrightness} />
-      <ArchitecturalGrid opacity={1 - phases.landReveal * 0.7} />
+      <CameraController
+        progressRef={progressRef}
+        reducedMotionRef={flagsRef}
+      />
+      <SceneAtmosphere phasesRef={phasesRef} />
+      <ArchitecturalGrid phasesRef={phasesRef} />
 
-      <DreamPointLight intensity={phases.dreamLight * (1 - phases.dreamDissolve)} />
+      <DreamPointLight phasesRef={phasesRef} />
 
       <ProceduralHouse
-        phases={phases}
-        progress={progress}
-        isMobile={isMobile}
+        phasesRef={phasesRef}
+        progressRef={progressRef}
+        flagsRef={flagsRef}
       />
-      <LandPlot phases={phases} isMobile={isMobile} />
-      <BlueprintLines phases={phases} />
-      <InteriorShell phases={phases} isMobile={isMobile} />
+      <LandPlot phasesRef={phasesRef} flagsRef={flagsRef} />
+      <BlueprintLines phasesRef={phasesRef} />
+      <InteriorShell phasesRef={phasesRef} flagsRef={flagsRef} />
 
-      {!isMobile && phases.envBrightness > 0.25 && (
+      <group ref={shadows}>
         <ContactShadows
           position={[0, 0.001, 0]}
-          opacity={0.35 * phases.envBrightness}
+          opacity={0.35}
           scale={28}
           blur={2.4}
           far={12}
         />
-      )}
+      </group>
     </>
   );
 }

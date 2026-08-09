@@ -12,40 +12,35 @@ import type { StoryProgressState } from "@/lib/story/types";
 
 type Listener = () => void;
 
+const SERVER_SNAPSHOT: StoryProgressState = {
+  progress: 0,
+  sceneId: "dream",
+  sceneProgress: 0,
+  isMobile: false,
+  reducedMotion: false,
+};
+
 class StoryStore {
   private progress = 0;
   private isMobile = false;
   private reducedMotion = false;
   private listeners = new Set<Listener>();
+  private snapshot: StoryProgressState = { ...SERVER_SNAPSHOT };
 
   subscribe = (listener: Listener) => {
     this.listeners.add(listener);
     return () => this.listeners.delete(listener);
   };
 
-  getSnapshot = (): StoryProgressState => {
-    const { scene, sceneProgress } = getSceneAtProgress(this.progress);
-    return {
-      progress: this.progress,
-      sceneId: scene.id,
-      sceneProgress,
-      isMobile: this.isMobile,
-      reducedMotion: this.reducedMotion,
-    };
-  };
+  getSnapshot = (): StoryProgressState => this.snapshot;
 
-  getServerSnapshot = (): StoryProgressState => ({
-    progress: 0,
-    sceneId: "dream",
-    sceneProgress: 0,
-    isMobile: false,
-    reducedMotion: false,
-  });
+  getServerSnapshot = (): StoryProgressState => SERVER_SNAPSHOT;
 
   setProgress(progress: number) {
     const next = Math.min(1, Math.max(0, progress));
     if (Math.abs(next - this.progress) < 0.00005) return;
     this.progress = next;
+    this.rebuildSnapshot();
     this.emit();
   }
 
@@ -58,7 +53,19 @@ class StoryStore {
     }
     this.isMobile = flags.isMobile;
     this.reducedMotion = flags.reducedMotion;
+    this.rebuildSnapshot();
     this.emit();
+  }
+
+  private rebuildSnapshot() {
+    const { scene, sceneProgress } = getSceneAtProgress(this.progress);
+    this.snapshot = {
+      progress: this.progress,
+      sceneId: scene.id,
+      sceneProgress,
+      isMobile: this.isMobile,
+      reducedMotion: this.reducedMotion,
+    };
   }
 
   private emit() {
