@@ -30,28 +30,33 @@ function StoryExperienceInner() {
   useEffect(() => {
     ensureGsapPlugins();
 
-    const reducedMotion = window.matchMedia(
+    const reducedMotionQuery = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
-    ).matches;
+    );
     const mobileQuery = window.matchMedia("(max-width: 768px)");
 
     const syncDevice = () => {
+      // Equality-guarded inside the store — safe to call repeatedly.
       store.setDeviceFlags({
         isMobile: mobileQuery.matches,
-        reducedMotion,
+        reducedMotion: reducedMotionQuery.matches,
       });
     };
     syncDevice();
     mobileQuery.addEventListener("change", syncDevice);
+    reducedMotionQuery.addEventListener("change", syncDevice);
 
     const root = rootRef.current;
     const pin = pinRef.current;
     if (!root || !pin) {
-      return () => mobileQuery.removeEventListener("change", syncDevice);
+      return () => {
+        mobileQuery.removeEventListener("change", syncDevice);
+        reducedMotionQuery.removeEventListener("change", syncDevice);
+      };
     }
 
     let smooth: ReturnType<typeof createSmoothScroll> | null = null;
-    if (!reducedMotion) {
+    if (!reducedMotionQuery.matches) {
       smooth = createSmoothScroll();
     }
 
@@ -59,7 +64,7 @@ function StoryExperienceInner() {
       trigger: root,
       pin,
       end: () => `+=${(storyConfig.scrollLengthVh / 100) * window.innerHeight}`,
-      scrub: reducedMotion ? false : mobileQuery.matches ? 0.6 : 1.1,
+      scrub: reducedMotionQuery.matches ? false : mobileQuery.matches ? 0.6 : 1.1,
       onUpdate: (progress) => store.setProgress(progress),
     });
 
@@ -72,9 +77,11 @@ function StoryExperienceInner() {
       window.clearTimeout(t);
       window.removeEventListener("resize", refresh);
       mobileQuery.removeEventListener("change", syncDevice);
+      reducedMotionQuery.removeEventListener("change", syncDevice);
       trigger.kill();
       smooth?.destroy();
     };
+    // `store` is a stable singleton from context — intentionally the only dep.
   }, [store]);
 
   return (

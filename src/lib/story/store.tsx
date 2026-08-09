@@ -12,10 +12,26 @@ import type { StoryProgressState } from "@/lib/story/types";
 
 type Listener = () => void;
 
+/**
+ * Stable server/hydration snapshot.
+ * MUST be a single cached object — returning a fresh literal from
+ * getServerSnapshot() causes React's useSyncExternalStore to loop
+ * ("Maximum update depth exceeded").
+ */
 const SERVER_SNAPSHOT: StoryProgressState = {
   progress: 0,
   sceneId: "dream",
   sceneProgress: 0,
+  isMobile: false,
+  reducedMotion: false,
+};
+
+type DeviceFlags = {
+  isMobile: boolean;
+  reducedMotion: boolean;
+};
+
+const SERVER_FLAGS: DeviceFlags = {
   isMobile: false,
   reducedMotion: false,
 };
@@ -25,7 +41,12 @@ class StoryStore {
   private isMobile = false;
   private reducedMotion = false;
   private listeners = new Set<Listener>();
-  private snapshot: StoryProgressState = { ...SERVER_SNAPSHOT };
+
+  /** Cached client snapshot — replaced only when values actually change */
+  private snapshot: StoryProgressState = SERVER_SNAPSHOT;
+
+  /** Cached flags snapshot — stable across progress-only updates */
+  private flagsSnapshot: DeviceFlags = SERVER_FLAGS;
 
   subscribe = (listener: Listener) => {
     this.listeners.add(listener);
@@ -38,11 +59,15 @@ class StoryStore {
 
   getServerSnapshot = (): StoryProgressState => SERVER_SNAPSHOT;
 
+  getFlagsSnapshot = (): DeviceFlags => this.flagsSnapshot;
+
+  getServerFlagsSnapshot = (): DeviceFlags => SERVER_FLAGS;
+
   setProgress(progress: number) {
     const next = Math.min(1, Math.max(0, progress));
     if (Math.abs(next - this.progress) < 0.00005) return;
     this.progress = next;
-    this.rebuildSnapshot();
+    this.rebuildProgressSnapshot();
     this.emit();
   }
 
@@ -55,11 +80,15 @@ class StoryStore {
     }
     this.isMobile = flags.isMobile;
     this.reducedMotion = flags.reducedMotion;
-    this.rebuildSnapshot();
+    this.flagsSnapshot = {
+      isMobile: this.isMobile,
+      reducedMotion: this.reducedMotion,
+    };
+    this.rebuildProgressSnapshot();
     this.emit();
   }
 
-  private rebuildSnapshot() {
+  private rebuildProgressSnapshot() {
     const { scene, sceneProgress } = getSceneAtProgress(this.progress);
     this.snapshot = {
       progress: this.progress,
@@ -71,7 +100,7 @@ class StoryStore {
   }
 
   private emit() {
-    this.listeners.forEach((l) => l());
+    this.listeners.forEach((listener) => listener());
   }
 }
 
@@ -92,12 +121,29 @@ export function useStoryStore() {
   return useContext(StoryStoreContext);
 }
 
+/**
+ * Full story progress for overlay / scene DOM layers.
+ * Snapshot reference is stable until progress or device flags change.
+ */
 export function useStoryProgress() {
   const storyStore = useStoryStore();
   return useSyncExternalStore(
     storyStore.subscribe,
     storyStore.getSnapshot,
     storyStore.getServerSnapshot,
+  );
+}
+
+/**
+ * Device flags only — stable across scroll progress updates so
+ * heavy consumers (e.g. the R3F canvas) do not re-render every tick.
+ */
+export function useStoryDeviceFlags() {
+  const storyStore = useStoryStore();
+  return useSyncExternalStore(
+    storyStore.subscribe,
+    storyStore.getFlagsSnapshot,
+    storyStore.getServerFlagsSnapshot,
   );
 }
 

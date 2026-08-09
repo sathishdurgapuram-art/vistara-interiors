@@ -1,24 +1,14 @@
 "use client";
 
 import { Canvas } from "@react-three/fiber";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense } from "react";
 import { HouseWorld } from "./world/HouseWorld";
-import { useStoryProgress } from "@/lib/story/store";
-
-function CanvasFallback() {
-  return (
-    <div className="absolute inset-0 bg-[var(--brand-ink)]" aria-hidden />
-  );
-}
+import { useStoryDeviceFlags } from "@/lib/story/store";
 
 export function StoryCanvas() {
-  const { isMobile, reducedMotion } = useStoryProgress();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => setMounted(true), []);
-
-  if (!mounted) return <CanvasFallback />;
-
+  // Subscribe to device flags only — not scroll progress — to avoid
+  // remounting/reconfiguring the WebGL canvas on every scroll tick.
+  const { isMobile, reducedMotion } = useStoryDeviceFlags();
   const dpr: [number, number] = isMobile ? [1, 1.25] : [1, 1.75];
 
   return (
