@@ -55,7 +55,8 @@ export function computePhases(progress: number): StoryPhases {
     blueprintDraw * (1 - wallRise * 0.9) * (1 - construction);
   const scaffoldingOpacity =
     smoothstep(0.62, 0.7, p) * (1 - smoothstep(0.76, 0.82, p));
-  const interiorOpacity = enterInterior;
+  // Reveal unfinished room slightly before/during door open so entry is not a black void
+  const interiorOpacity = smoothstep(0.83, 0.93, p);
 
   return {
     dreamLight,

@@ -21,6 +21,7 @@ export function InteriorShell({ phasesRef, flagsRef }: Props) {
   const group = useRef<THREE.Group>(null);
   const keyLight = useRef<THREE.PointLight>(null);
   const windowLight = useRef<THREE.PointLight>(null);
+  const hemiLight = useRef<THREE.HemisphereLight>(null);
   const kitchenZone = useRef<THREE.Mesh>(null);
 
   const wallMat = useMemo(
@@ -63,8 +64,9 @@ export function InteriorShell({ phasesRef, flagsRef }: Props) {
     floorMat.opacity = o;
     windowLightMat.opacity = 0.35 + o * 0.4;
     if (group.current) group.current.visible = o > 0.02;
-    if (keyLight.current) keyLight.current.intensity = o * 1.8;
-    if (windowLight.current) windowLight.current.intensity = o * 2.2;
+    if (keyLight.current) keyLight.current.intensity = o * 2.2;
+    if (windowLight.current) windowLight.current.intensity = o * 2.8;
+    if (hemiLight.current) hemiLight.current.intensity = o * 0.55;
     if (kitchenZone.current) {
       (kitchenZone.current.material as THREE.MeshStandardMaterial).opacity =
         o * 0.45;
@@ -119,14 +121,20 @@ export function InteriorShell({ phasesRef, flagsRef }: Props) {
         position={[0, 2.4, -1]}
         intensity={0}
         color="#fff4e5"
-        distance={12}
+        distance={14}
       />
       <pointLight
         ref={windowLight}
         position={[0, 1.6, -HOUSE.depth / 2 + 0.6]}
         intensity={0}
         color="#fff8ee"
-        distance={10}
+        distance={12}
+      />
+      {/* Soft fill so the room is readable when viewed through the doorway */}
+      <hemisphereLight
+        ref={hemiLight}
+        args={["#fff8ee", "#cfc3b0", 0]}
+        position={[0, 2, -1]}
       />
     </group>
   );
