@@ -29,7 +29,9 @@ class StoryStore {
 
   subscribe = (listener: Listener) => {
     this.listeners.add(listener);
-    return () => this.listeners.delete(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
   };
 
   getSnapshot = (): StoryProgressState => this.snapshot;
