@@ -14,12 +14,12 @@ type Props = {
   flagsRef: React.MutableRefObject<Flags>;
 };
 
-export function LandPlot({ phasesRef, flagsRef }: Props) {
+export function LandPlot({ phasesRef, flagsRef: _flagsRef }: Props) {
   const group = useRef<THREE.Group>(null);
   const marker = useRef<THREE.Mesh>(null);
   const grid = useRef<THREE.GridHelper>(null);
-  // Capture once — avoids reading flagsRef during render (eslint react-hooks/refs)
-  const isMobile = flagsRef.current.isMobile;
+  // Static LOD choice — avoid reading flagsRef during render
+  const terrainSegments = 16;
 
   const terrainMat = useMemo(
     () =>
@@ -122,16 +122,16 @@ export function LandPlot({ phasesRef, flagsRef }: Props) {
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, -0.02, 0]}
-        receiveShadow={!isMobile}
+        receiveShadow
         material={terrainMat}
       >
-        <planeGeometry args={[48, 48, isMobile ? 1 : 24, isMobile ? 1 : 24]} />
+        <planeGeometry args={[48, 48, terrainSegments, terrainSegments]} />
       </mesh>
 
       <mesh
         rotation={[-Math.PI / 2, 0, 0]}
         position={[0, 0.01, 0]}
-        receiveShadow={!isMobile}
+        receiveShadow
         material={plotMat}
       >
         <planeGeometry args={[HOUSE.width + 2.4, HOUSE.depth + 2.4]} />

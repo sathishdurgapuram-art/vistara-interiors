@@ -69,16 +69,14 @@ export function HandshakePair({ phasesRef, flagsRef }: Props) {
   const customerMats = useCharacterMaterials("customer");
   const vistaraMats = useCharacterMaterials("vistara");
   const claspRef = useRef<THREE.Mesh>(null);
-  const claspMat = useMemo(
-    () =>
-      new THREE.MeshStandardMaterial({
-        color: new THREE.Color("#b89578"),
-        roughness: 0.75,
-        metalness: 0.05,
-        transparent: true,
-        opacity: 0,
-      }),
-    [],
+  const claspMatRef = useRef(
+    new THREE.MeshStandardMaterial({
+      color: new THREE.Color("#b89578"),
+      roughness: 0.75,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0,
+    }),
   );
 
   useFrame(() => {
@@ -146,6 +144,7 @@ export function HandshakePair({ phasesRef, flagsRef }: Props) {
     }
 
     if (claspRef.current) {
+      const claspMat = claspMatRef.current;
       claspMat.opacity = clamp(grip * opacity * 0.95);
       claspRef.current.visible = claspMat.opacity > 0.02;
       claspRef.current.scale.setScalar(0.7 + grip * 0.35);
@@ -158,7 +157,7 @@ export function HandshakePair({ phasesRef, flagsRef }: Props) {
       <mesh
         ref={claspRef}
         position={[0, handshakeAssets.handHeight, handshakeAssets.meet[2]]}
-        material={claspMat}
+        material={claspMatRef.current}
         castShadow
       >
         <sphereGeometry args={[0.07, 12, 12]} />
