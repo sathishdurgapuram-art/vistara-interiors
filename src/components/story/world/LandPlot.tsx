@@ -115,8 +115,6 @@ export function LandPlot({ phasesRef, flagsRef: _flagsRef }: Props) {
     }
   });
 
-  const isMobile = flagsRef.current.isMobile;
-
   return (
     <group ref={group}>
       <mesh
