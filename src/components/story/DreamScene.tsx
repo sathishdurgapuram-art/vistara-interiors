@@ -4,15 +4,18 @@ import { useStoryProgress } from "@/lib/story/store";
 import { clamp, smoothstep } from "@/lib/animations/math";
 
 /**
- * Scene 1 — The Dream
- * Subtle architectural grid vignette over the dark opening.
- * House wireframe animation lives in world/ProceduralHouse.tsx
+ * Opening chapter accent (handshake visuals arrive in a later step).
+ * Kept minimal — timeline/structure only for Step 1.
  */
 export function DreamScene() {
   const { sceneId, sceneProgress, progress } = useStoryProgress();
-  const inDream = sceneId === "dream" || progress < 0.18;
-  const opacity = inDream
-    ? clamp(1 - smoothstep(0.75, 1, sceneId === "dream" ? sceneProgress : 1) * (progress > 0.14 ? 1 : 0))
+  const inOpening = sceneId === "opening" || progress < 0.14;
+  const opacity = inOpening
+    ? clamp(
+        1 -
+          smoothstep(0.75, 1, sceneId === "opening" ? sceneProgress : 1) *
+            (progress > 0.1 ? 1 : 0),
+      )
     : 0;
 
   return (
@@ -26,8 +29,8 @@ export function DreamScene() {
         className="absolute left-1/2 top-1/2 h-[min(70vw,420px)] w-[min(70vw,420px)] -translate-x-1/2 -translate-y-1/2 rounded-full"
         style={{
           background:
-            "radial-gradient(circle, rgba(240,230,210,0.12) 0%, transparent 62%)",
-          opacity: smoothstep(0, 0.3, sceneProgress),
+            "radial-gradient(circle, rgba(240,230,210,0.1) 0%, transparent 62%)",
+          opacity: smoothstep(0, 0.35, sceneId === "opening" ? sceneProgress : 0),
         }}
       />
     </div>

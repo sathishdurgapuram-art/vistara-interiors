@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo } from "react";
-import { storyConfig } from "@/lib/story/config";
+import { storyConfig, storyWindows } from "@/lib/story/config";
 import { useStoryProgress } from "@/lib/story/store";
 import { clamp, invLerp, smoothstep } from "@/lib/animations/math";
 import type { StoryTextBlock } from "@/lib/story/types";
@@ -86,7 +86,7 @@ function TextBlock({
 
 export function StoryOverlay() {
   const { progress, sceneId, sceneProgress, isMobile } = useStoryProgress();
-  const brightScene = progress > 0.72;
+  const brightScene = progress > storyWindows.interiors.start;
 
   const blocks = useMemo(() => {
     return storyConfig.texts.map((block) => {
@@ -140,20 +140,22 @@ export function StoryOverlay() {
         />
       ))}
 
-      {/* End-state caption for Scene 5 */}
+      {/* End-state caption for finale */}
       <div
         className="absolute inset-x-0 bottom-[14%] flex justify-center px-6"
         style={{
-          opacity: clamp((progress - 0.94) / 0.05),
-          transform: `translateY(${(1 - clamp((progress - 0.94) / 0.05)) * 12}px)`,
+          opacity: clamp((progress - storyWindows.finale.start) / 0.06),
+          transform: `translateY(${(1 - clamp((progress - storyWindows.finale.start) / 0.06)) * 12}px)`,
         }}
       >
         <p
           className="max-w-sm text-center font-sans text-[11px] uppercase tracking-[0.24em] sm:text-xs"
           style={{ color: "var(--brand-concrete)" }}
         >
-          The structure is ready.
-          <span className="mt-2 block tracking-[0.2em]">Now we make it a home.</span>
+          Land → Construction → Interiors → Dream Home
+          <span className="mt-2 block tracking-[0.2em]">
+            The journey, complete.
+          </span>
         </p>
       </div>
 

@@ -1,30 +1,34 @@
 import type { StoryConfig } from "./types";
 
 /**
- * Tunable story timeline.
- * Adjust scene windows, camera keyframes, and text timing here
- * without rewriting the experience components.
+ * Tunable story timeline — Step 1 narrative structure.
+ *
+ * New major chapters:
+ * opening → land → construction → interiors → completed → finale
+ *
+ * Dream / blueprint are no longer major chapters.
+ * Adjust scene windows, camera keyframes, and copy here.
  */
 export const storyConfig: StoryConfig = {
   scrollLengthVh: 720,
 
   scenes: [
-    { id: "dream", start: 0, end: 0.16 },
-    { id: "land", start: 0.16, end: 0.34 },
-    { id: "blueprint", start: 0.34, end: 0.48 },
-    { id: "rise", start: 0.48, end: 0.6 },
-    { id: "construction", start: 0.6, end: 0.82 },
-    { id: "interior", start: 0.82, end: 1 },
+    { id: "opening", start: 0, end: 0.14 },
+    { id: "land", start: 0.14, end: 0.3 },
+    { id: "construction", start: 0.3, end: 0.55 },
+    { id: "interiors", start: 0.55, end: 0.75 },
+    { id: "completed", start: 0.75, end: 0.88 },
+    { id: "finale", start: 0.88, end: 1 },
   ],
 
   texts: [
     {
-      id: "dream-main",
-      scene: "dream",
-      appearAt: 0.35,
+      id: "opening-main",
+      scene: "opening",
+      appearAt: 0.25,
       fadeAt: 0.88,
-      title: ["EVERY HOME", "STARTS WITH A DREAM."],
-      secondary: "Let's turn yours into reality.",
+      title: ["EVERY JOURNEY", "BEGINS WITH TRUST."],
+      secondary: "From land to dream home.",
     },
     {
       id: "land-main",
@@ -36,64 +40,67 @@ export const storyConfig: StoryConfig = {
       supporting: "Helping you take the first step with confidence.",
     },
     {
-      id: "blueprint-main",
-      scene: "blueprint",
-      appearAt: 0.15,
-      fadeAt: 0.9,
-      title: ["THEN,", "WE TURN IDEAS INTO A PLAN."],
-      secondary: "Architecture • Planning • 3D Design",
-    },
-    {
-      id: "rise-main",
-      scene: "rise",
-      appearAt: 0.35,
-      fadeAt: 0.92,
-      title: ["FROM IDEA", "TO SOMETHING REAL."],
-    },
-    {
       id: "construction-main",
       scene: "construction",
       appearAt: 0.12,
-      fadeAt: 0.86,
-      title: ["FROM BLUEPRINT", "TO REALITY."],
+      fadeAt: 0.88,
+      title: ["THEN,", "WE BUILD WITH CARE."],
       secondary: "Construction • Execution • Supervision",
     },
     {
-      id: "interior-main",
-      scene: "interior",
-      appearAt: 0.35,
+      id: "interiors-main",
+      scene: "interiors",
+      appearAt: 0.2,
+      fadeAt: 0.9,
+      title: ["INSIDE,", "LIFE TAKES SHAPE."],
+      secondary: "Interior Design • Modular Kitchens • Wardrobes",
+    },
+    {
+      id: "completed-main",
+      scene: "completed",
+      appearAt: 0.2,
+      fadeAt: 0.9,
+      title: ["A HOME,", "FULLY REALIZED."],
+      secondary: "Completed dream home.",
+    },
+    {
+      id: "finale-main",
+      scene: "finale",
+      appearAt: 0.2,
       fadeAt: 1,
-      title: ["BUT A HOUSE", "IS MORE THAN FOUR WALLS."],
-      secondary: "IT'S WHERE LIFE HAPPENS.",
-      supporting:
-        "Interior Design • Modular Kitchens • Wardrobes • Complete Interiors",
+      title: ["LAND → CONSTRUCTION", "→ INTERIORS → DREAM HOME."],
+      secondary: "The complete journey.",
     },
   ],
 
   camera: [
-    // Scene 1 — distant dream approach
-    { progress: 0, position: [0, 2.2, 28], target: [0, 1.2, 0], fov: 42 },
-    { progress: 0.1, position: [0, 1.8, 16], target: [0, 1.1, 0], fov: 40 },
-    { progress: 0.16, position: [0.4, 1.4, 9], target: [0, 1, 0], fov: 38 },
-    // Scene 2 — aerial land
-    { progress: 0.2, position: [0, 18, 0.1], target: [0, 0, 0], fov: 45 },
-    { progress: 0.28, position: [6, 12, 8], target: [0, 0, 0], fov: 42 },
-    { progress: 0.34, position: [4, 8, 6], target: [0, 0, 0], fov: 40 },
-    // Scene 3 — top-down blueprint → shallow perspective
-    { progress: 0.36, position: [0, 14, 0.05], target: [0, 0, 0], fov: 40 },
-    { progress: 0.46, position: [3, 10, 6], target: [0, 0.2, 0], fov: 38 },
-    // Scene 3B — walls rise to eye-level three-quarter
-    { progress: 0.52, position: [7, 5, 9], target: [0, 1.2, 0], fov: 36 },
-    { progress: 0.6, position: [8, 3.2, 8], target: [0, 1.4, 0], fov: 35 },
-    // Scene 4 — ground construction rising with building
-    { progress: 0.62, position: [9, 1.6, 10], target: [0, 0.8, 0], fov: 38 },
-    { progress: 0.72, position: [8, 3.5, 9], target: [0, 1.5, 0], fov: 36 },
-    { progress: 0.8, position: [7, 3.8, 8], target: [0, 1.6, 0], fov: 34 },
-    // Scene 5 — approach door and enter (stop inside the living room)
-    { progress: 0.84, position: [0, 1.6, 7], target: [0, 1.5, 0], fov: 42 },
-    { progress: 0.9, position: [0, 1.55, 3.4], target: [0, 1.5, -1], fov: 48 },
-    { progress: 0.95, position: [0, 1.55, 1.0], target: [0, 1.45, -3.2], fov: 52 },
-    { progress: 1, position: [0, 1.55, -0.4], target: [0, 1.4, -4.2], fov: 50 },
+    // Opening — wide land framing (handshake zoom reserved for later steps)
+    { progress: 0, position: [6, 4.5, 14], target: [0, 1.2, 0], fov: 42 },
+    { progress: 0.08, position: [3.5, 2.8, 9], target: [0, 1.35, 0], fov: 40 },
+    { progress: 0.14, position: [2, 2.2, 7], target: [0, 1.4, 0], fov: 38 },
+
+    // Land — aerial / descend toward plot
+    { progress: 0.16, position: [0, 16, 0.2], target: [0, 0, 0], fov: 45 },
+    { progress: 0.23, position: [6, 11, 8], target: [0, 0, 0], fov: 42 },
+    { progress: 0.3, position: [5, 7, 7], target: [0, 0.2, 0], fov: 40 },
+
+    // Construction — ground to rising building view
+    { progress: 0.32, position: [9, 2.2, 11], target: [0, 0.8, 0], fov: 38 },
+    { progress: 0.42, position: [8.5, 4, 10], target: [0, 1.6, 0], fov: 36 },
+    { progress: 0.55, position: [7.5, 4.2, 9], target: [0, 1.8, 0], fov: 34 },
+
+    // Interiors — approach entrance and move inside
+    { progress: 0.58, position: [0, 1.6, 7], target: [0, 1.5, 0], fov: 42 },
+    { progress: 0.66, position: [0, 1.55, 3.2], target: [0, 1.5, -1], fov: 48 },
+    { progress: 0.75, position: [0, 1.55, -0.2], target: [0, 1.4, -4], fov: 50 },
+
+    // Completed — settle on finished exterior three-quarter
+    { progress: 0.78, position: [7, 3.6, 9], target: [0, 1.7, 0], fov: 36 },
+    { progress: 0.88, position: [8, 3.8, 10], target: [0, 1.8, 0], fov: 35 },
+
+    // Finale — pull back wide in front of completed home
+    { progress: 0.92, position: [4, 3.2, 14], target: [0, 1.6, 0], fov: 40 },
+    { progress: 1, position: [2, 2.8, 16], target: [0, 1.5, 0], fov: 42 },
   ],
 };
 
@@ -111,6 +118,16 @@ export const brandTokens = {
   interiorWarm: "#f3ece2",
 } as const;
 
+/** Convenience progress windows for placeholder visual thresholds */
+export const storyWindows = {
+  opening: { start: 0, end: 0.14 },
+  land: { start: 0.14, end: 0.3 },
+  construction: { start: 0.3, end: 0.55 },
+  interiors: { start: 0.55, end: 0.75 },
+  completed: { start: 0.75, end: 0.88 },
+  finale: { start: 0.88, end: 1 },
+} as const;
+
 export function getSceneAtProgress(progress: number) {
   const clamped = Math.min(1, Math.max(0, progress));
   const scenes = storyConfig.scenes;
@@ -118,7 +135,10 @@ export function getSceneAtProgress(progress: number) {
     if (clamped >= scenes[i].start) {
       const scene = scenes[i];
       const span = Math.max(0.0001, scene.end - scene.start);
-      const sceneProgress = Math.min(1, Math.max(0, (clamped - scene.start) / span));
+      const sceneProgress = Math.min(
+        1,
+        Math.max(0, (clamped - scene.start) / span),
+      );
       return { scene, sceneProgress };
     }
   }

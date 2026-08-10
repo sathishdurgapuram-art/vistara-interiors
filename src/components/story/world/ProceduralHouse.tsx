@@ -5,6 +5,7 @@ import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
 import { constructionStage, type StoryPhases } from "@/lib/animations/phases";
 import { clamp, lerp } from "@/lib/animations/math";
+import { storyWindows } from "@/lib/story/config";
 
 /** Shared house footprint constants (easy to swap for a GLB later) */
 export const HOUSE = {
@@ -201,7 +202,7 @@ export function ProceduralHouse({ phasesRef, progressRef, flagsRef }: Props) {
 
     const riseWalls = phases.wallRise;
     const riseRoof = phases.roofForm;
-    const showConstruction = progress >= 0.58;
+    const showConstruction = progress >= storyWindows.construction.start;
     const wallScaleY = showConstruction
       ? Math.max(riseWalls * 0.15, wallsH)
       : riseWalls;
@@ -210,14 +211,16 @@ export function ProceduralHouse({ phasesRef, progressRef, flagsRef }: Props) {
       : riseRoof;
 
     if (foundationRef.current) {
-      foundationRef.current.visible = progress > 0.58 && foundationH > 0.01;
+      foundationRef.current.visible =
+        progress >= storyWindows.construction.start && foundationH > 0.01;
       foundationRef.current.scale.y = Math.max(0.001, foundationH);
       foundationRef.current.position.y = -0.15 + foundationH * 0.1;
       foundationRef.current.castShadow = !isMobile;
     }
 
     if (columnsRef.current) {
-      columnsRef.current.visible = progress > 0.6 && columnsH > 0.01;
+      columnsRef.current.visible =
+        progress >= storyWindows.construction.start + 0.02 && columnsH > 0.01;
       columnsRef.current.children.forEach((child) => {
         child.scale.y = Math.max(0.001, columnsH);
         child.position.y = (HOUSE.wallHeight * Math.max(0.001, columnsH)) / 2;
@@ -246,7 +249,8 @@ export function ProceduralHouse({ phasesRef, progressRef, flagsRef }: Props) {
       growFromGround(right, HOUSE.wallHeight, wallScaleY);
       if (lintel) {
         const lintelReveal = clamp(
-          (wallScaleY * HOUSE.wallHeight - HOUSE.doorHeight) / Math.max(0.001, lintelHeight),
+          (wallScaleY * HOUSE.wallHeight - HOUSE.doorHeight) /
+            Math.max(0.001, lintelHeight),
         );
         lintel.visible = lintelReveal > 0.02;
         lintel.scale.y = Math.max(0.001, lintelReveal);
@@ -256,7 +260,9 @@ export function ProceduralHouse({ phasesRef, progressRef, flagsRef }: Props) {
     }
 
     if (windowsRef.current) {
-      const winScale = Math.max(windowsH, progress < 0.62 ? riseWalls : 0);
+      const earlyRise =
+        progress < storyWindows.construction.start + 0.08 ? riseWalls : 0;
+      const winScale = Math.max(windowsH, earlyRise);
       windowsRef.current.visible = winScale > 0.05;
       windowsRef.current.children.forEach((child) => {
         child.scale.y = Math.max(0.001, winScale);

@@ -3,15 +3,17 @@
 import { MapPin } from "lucide-react";
 import { useStoryProgress } from "@/lib/story/store";
 import { clamp, smoothstep } from "@/lib/animations/math";
+import { storyWindows } from "@/lib/story/config";
 
 /**
- * Scene 2 — Land
- * DOM accents layered over the continuous 3D world.
- * Core land geometry lives in world/LandPlot.tsx
+ * Land chapter DOM accent.
  */
 export function LandScene() {
   const { sceneId, sceneProgress, progress } = useStoryProgress();
-  const active = sceneId === "land" || (progress > 0.15 && progress < 0.36);
+  const active =
+    sceneId === "land" ||
+    (progress > storyWindows.land.start - 0.02 &&
+      progress < storyWindows.land.end + 0.02);
   const opacity = active
     ? clamp(
         smoothstep(0.2, 0.4, sceneId === "land" ? sceneProgress : 0.5) *

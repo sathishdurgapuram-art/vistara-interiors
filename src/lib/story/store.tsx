@@ -20,7 +20,7 @@ type Listener = () => void;
  */
 const SERVER_SNAPSHOT: StoryProgressState = {
   progress: 0,
-  sceneId: "dream",
+  sceneId: "opening",
   sceneProgress: 0,
   isMobile: false,
   reducedMotion: false,

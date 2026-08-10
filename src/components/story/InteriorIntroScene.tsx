@@ -2,17 +2,21 @@
 
 import { useStoryProgress } from "@/lib/story/store";
 import { clamp, smoothstep } from "@/lib/animations/math";
+import { storyWindows } from "@/lib/story/config";
 
 /**
- * Scene 5 — Entering the Interior
- * Soft light veil as the camera settles in the unfinished room.
- * Full interior transformation is intentionally deferred to a later phase.
+ * Interiors chapter soft light veil (full interior journey is a later step).
  */
 export function InteriorIntroScene() {
   const { sceneId, sceneProgress, progress } = useStoryProgress();
-  const active = sceneId === "interior" || progress > 0.82;
+  const active =
+    sceneId === "interiors" ||
+    (progress >= storyWindows.interiors.start &&
+      progress < storyWindows.completed.start);
   const opacity = active
-    ? clamp(smoothstep(0.15, 0.45, sceneId === "interior" ? sceneProgress : 0))
+    ? clamp(
+        smoothstep(0.15, 0.45, sceneId === "interiors" ? sceneProgress : 0.4),
+      )
     : 0;
 
   if (opacity < 0.01) return null;

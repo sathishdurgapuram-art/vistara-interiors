@@ -4,6 +4,7 @@ import { Hammer } from "lucide-react";
 import { useStoryProgress } from "@/lib/story/store";
 import { constructionStage } from "@/lib/animations/phases";
 import { clamp } from "@/lib/animations/math";
+import { storyWindows } from "@/lib/story/config";
 
 const STAGES = [
   "Foundation",
@@ -14,14 +15,25 @@ const STAGES = [
 ] as const;
 
 /**
- * Scene 4 — Construction
- * Minimal stage indicator; building growth is driven in ProceduralHouse.
+ * Construction chapter stage indicator.
  */
 export function ConstructionScene() {
   const { sceneId, progress } = useStoryProgress();
-  const active = sceneId === "construction" || (progress > 0.58 && progress < 0.84);
+  const active =
+    sceneId === "construction" ||
+    (progress >= storyWindows.construction.start &&
+      progress < storyWindows.construction.end + 0.02);
   const stage = constructionStage(progress);
-  const opacity = active ? clamp((stage > 0 ? 1 : 0) * (1 - Math.max(0, (progress - 0.8) / 0.05))) : 0;
+  const opacity = active
+    ? clamp(
+        (stage > 0 ? 1 : 0) *
+          (1 -
+            Math.max(
+              0,
+              (progress - storyWindows.construction.end) / 0.04,
+            )),
+      )
+    : 0;
 
   if (opacity < 0.01) return null;
 

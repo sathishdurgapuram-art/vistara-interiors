@@ -1,10 +1,10 @@
 export type SceneId =
-  | "dream"
+  | "opening"
   | "land"
-  | "blueprint"
-  | "rise"
   | "construction"
-  | "interior";
+  | "interiors"
+  | "completed"
+  | "finale";
 
 export type SceneRange = {
   id: SceneId;
