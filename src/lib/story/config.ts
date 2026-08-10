@@ -82,8 +82,10 @@ export const storyConfig: StoryConfig = {
     { progress: 0.11, position: [0.55, 1.32, 1.45], target: [0, 1.28, 0.35], fov: 30 },
     { progress: 0.14, position: [0.18, 1.28, 0.72], target: [0, 1.28, 0.35], fov: 26 },
 
-    // Land — aerial / descend toward plot
-    { progress: 0.16, position: [0, 16, 0.2], target: [0, 0, 0], fov: 45 },
+    // Soft cinematic bridge: handshake close-up → land reveal (existing CameraController path)
+    { progress: 0.148, position: [1.1, 2.8, 3.6], target: [0, 0.85, 0.15], fov: 34 },
+    { progress: 0.165, position: [2.4, 8.5, 4.2], target: [0, 0.15, 0], fov: 40 },
+    { progress: 0.19, position: [1.2, 15, 1.8], target: [0, 0, 0], fov: 44 },
     { progress: 0.23, position: [6, 11, 8], target: [0, 0, 0], fov: 42 },
     { progress: 0.3, position: [5, 7, 7], target: [0, 0.2, 0], fov: 40 },
 

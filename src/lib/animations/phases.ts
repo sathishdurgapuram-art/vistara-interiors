@@ -66,8 +66,9 @@ export function computePhases(progress: number): StoryPhases {
   const dreamDissolve = 1;
 
   // Land visible from the first frame (people stand on it)
-  const landReveal = smoothstep(0.0, 0.06, p);
-  const landHighlight = smoothstep(0.14, 0.24, p);
+  const landReveal = smoothstep(0.0, 0.05, p);
+  // Plot focus after handshake pull-back into the land chapter
+  const landHighlight = smoothstep(0.13, 0.22, p) * (1 - smoothstep(0.28, 0.34, p));
   // Blueprint chapter demoted
   const landToGrid =
     smoothstep(0.28, 0.32, p) * (1 - smoothstep(0.33, 0.38, p)) * 0.25;
@@ -84,11 +85,12 @@ export function computePhases(progress: number): StoryPhases {
     smoothstep(i0 + 0.05, i1 - 0.04, p) *
     (1 - smoothstep(done0, done0 + 0.06, p));
 
-  // Natural daylight through opening/land; keep interiors softer
+  // Natural daylight peaks on land; softer for interiors
   const envBrightness =
-    remap(p, 0.0, 0.2, 0.28, 0.55) +
-    smoothstep(done0, fin0, p) * 0.12 -
-    enterInterior * 0.05;
+    remap(p, 0.0, 0.14, 0.42, 0.68) +
+    smoothstep(0.14, 0.24, p) * 0.16 -
+    enterInterior * 0.28 +
+    smoothstep(done0, fin0, p) * 0.08;
 
   const wireframeOpacity = 0;
   const solidOpacity = Math.max(
@@ -97,10 +99,11 @@ export function computePhases(progress: number): StoryPhases {
     smoothstep(done0, done0 + 0.05, p),
   );
 
+  // Fully readable terrain through opening + land; softens into construction
   const landOpacity =
     landReveal *
-    (1 - smoothstep(c0 + 0.02, c0 + 0.12, p) * 0.55) *
-    (0.35 + smoothstep(fin0, 1, p) * 0.65);
+    (1 - smoothstep(c0 + 0.02, c0 + 0.14, p) * 0.45) *
+    (1 - enterInterior * 0.35);
 
   const blueprintOpacity = 0;
   const scaffoldingOpacity =
