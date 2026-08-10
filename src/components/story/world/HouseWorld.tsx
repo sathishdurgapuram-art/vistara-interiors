@@ -10,6 +10,7 @@ import { DreamPointLight, ProceduralHouse } from "./ProceduralHouse";
 import { LandPlot } from "./LandPlot";
 import { BlueprintLines } from "./BlueprintLines";
 import { InteriorShell } from "./InteriorShell";
+import { HandshakePair } from "./HandshakePair";
 import type { StoryPhases } from "@/lib/animations/phases";
 import { computePhases } from "@/lib/animations/phases";
 
@@ -21,7 +22,10 @@ function ArchitecturalGrid({
   const ref = useRef<THREE.GridHelper>(null);
   useFrame(() => {
     if (!ref.current) return;
-    ref.current.visible = 1 - phasesRef.current.landReveal * 0.7 > 0.02;
+    // Keep grid quiet during opening handshake; allow soft presence later
+    const openingQuiet = 1 - phasesRef.current.handshakeOpacity;
+    ref.current.visible =
+      openingQuiet * (1 - phasesRef.current.landReveal * 0.55) > 0.08;
   });
   return <gridHelper ref={ref} args={[60, 60, "#2a2a2c", "#1a1a1c"]} position={[0, -0.01, 0]} />;
 }
@@ -41,10 +45,10 @@ function SceneAtmosphere({
     const brightness = phasesRef.current.envBrightness;
     const interior = phasesRef.current.enterInterior;
 
-    // Exterior: charcoal → soft stone; Interior: warmer, less washed-out
-    const r = 0.04 + brightness * 0.42 + interior * 0.18;
-    const g = 0.04 + brightness * 0.4 + interior * 0.16;
-    const b = 0.045 + brightness * 0.36 + interior * 0.12;
+    // Soft daylight for opening people on land
+    const r = 0.08 + brightness * 0.38 + interior * 0.18;
+    const g = 0.09 + brightness * 0.36 + interior * 0.16;
+    const b = 0.07 + brightness * 0.32 + interior * 0.12;
     bg.setRGB(r, g, b);
 
     if (fogRef.current) {
@@ -119,12 +123,14 @@ export function HouseWorld() {
 
       <DreamPointLight phasesRef={phasesRef} />
 
+      <LandPlot phasesRef={phasesRef} flagsRef={flagsRef} />
+      <HandshakePair phasesRef={phasesRef} flagsRef={flagsRef} />
+
       <ProceduralHouse
         phasesRef={phasesRef}
         progressRef={progressRef}
         flagsRef={flagsRef}
       />
-      <LandPlot phasesRef={phasesRef} flagsRef={flagsRef} />
       <BlueprintLines phasesRef={phasesRef} />
       <InteriorShell phasesRef={phasesRef} flagsRef={flagsRef} />
 

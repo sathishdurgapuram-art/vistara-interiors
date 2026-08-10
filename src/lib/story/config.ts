@@ -74,10 +74,13 @@ export const storyConfig: StoryConfig = {
   ],
 
   camera: [
-    // Opening — wide land framing (handshake zoom reserved for later steps)
-    { progress: 0, position: [6, 4.5, 14], target: [0, 1.2, 0], fov: 42 },
-    { progress: 0.08, position: [3.5, 2.8, 9], target: [0, 1.35, 0], fov: 40 },
-    { progress: 0.14, position: [2, 2.2, 7], target: [0, 1.4, 0], fov: 38 },
+    // Opening — wide land + both people → push into handshake
+    { progress: 0, position: [7.5, 4.8, 15], target: [0, 1.15, 0.35], fov: 42 },
+    { progress: 0.03, position: [5.2, 3.4, 11], target: [0, 1.2, 0.35], fov: 40 },
+    { progress: 0.055, position: [3.2, 2.2, 6.8], target: [0, 1.25, 0.35], fov: 38 },
+    { progress: 0.08, position: [1.6, 1.55, 3.4], target: [0, 1.26, 0.35], fov: 34 },
+    { progress: 0.11, position: [0.55, 1.32, 1.45], target: [0, 1.28, 0.35], fov: 30 },
+    { progress: 0.14, position: [0.18, 1.28, 0.72], target: [0, 1.28, 0.35], fov: 26 },
 
     // Land — aerial / descend toward plot
     { progress: 0.16, position: [0, 16, 0.2], target: [0, 0, 0], fov: 45 },

@@ -18,12 +18,14 @@ export function LandPlot({ phasesRef, flagsRef }: Props) {
   const group = useRef<THREE.Group>(null);
   const marker = useRef<THREE.Mesh>(null);
   const grid = useRef<THREE.GridHelper>(null);
+  // Capture once — avoids reading flagsRef during render (eslint react-hooks/refs)
+  const isMobile = flagsRef.current.isMobile;
 
   const terrainMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: new THREE.Color("#6f7a5c"),
-        roughness: 0.95,
+        color: new THREE.Color("#6e7a52"),
+        roughness: 0.96,
         metalness: 0,
         transparent: true,
         opacity: 1,
@@ -34,8 +36,8 @@ export function LandPlot({ phasesRef, flagsRef }: Props) {
   const plotMat = useMemo(
     () =>
       new THREE.MeshStandardMaterial({
-        color: new THREE.Color("#8a9168"),
-        roughness: 0.9,
+        color: new THREE.Color("#7d8a5a"),
+        roughness: 0.92,
         metalness: 0,
         transparent: true,
         opacity: 1,
@@ -92,10 +94,13 @@ export function LandPlot({ phasesRef, flagsRef }: Props) {
     }
 
     if (marker.current) {
-      marker.current.visible = o * phases.landHighlight > 0.05;
+      // Hide plot pin while handshake people are the opening focus
+      const pinOpacity =
+        o * phases.landHighlight * (1 - phases.handshakeOpacity);
+      marker.current.visible = pinOpacity > 0.05;
       marker.current.position.y = 0.45 + Math.sin(clock.elapsedTime * 1.4) * 0.08;
       (marker.current.material as THREE.MeshStandardMaterial).opacity =
-        Math.min(1, o * phases.landHighlight * 1.2);
+        Math.min(1, pinOpacity * 1.2);
     }
 
     const c = new THREE.Color().lerpColors(

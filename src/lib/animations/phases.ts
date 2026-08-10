@@ -30,10 +30,20 @@ export type StoryPhases = {
   blueprintOpacity: number;
   scaffoldingOpacity: number;
   interiorOpacity: number;
+  /** Opening: walk toward each other (0 → 1) */
+  handshakeApproach: number;
+  /** Opening: arms meet / grip (0 → 1) */
+  handshakeGrip: number;
+  /** Overall handshake pair opacity (opening full; motif/finale later) */
+  handshakeOpacity: number;
+  /** Finale re-reveal of full bodies (Step 2 keeps at 0) */
+  handshakeFinaleReveal: number;
 };
 
 export function computePhases(progress: number): StoryPhases {
   const p = clamp(progress);
+  const o0 = storyWindows.opening.start;
+  const o1 = storyWindows.opening.end;
   const c0 = storyWindows.construction.start;
   const c1 = storyWindows.construction.end;
   const i0 = storyWindows.interiors.start;
@@ -41,16 +51,26 @@ export function computePhases(progress: number): StoryPhases {
   const done0 = storyWindows.completed.start;
   const fin0 = storyWindows.finale.start;
 
-  // Opening: soft land presence only — no dream-wireframe chapter
-  const dreamLight = smoothstep(0.0, 0.05, p) * (1 - smoothstep(0.08, 0.14, p));
+  // Opening handshake choreography (within opening window)
+  const handshakeApproach = smoothstep(o0 + 0.01, o0 + 0.07, p);
+  const handshakeGrip = smoothstep(o0 + 0.055, o0 + 0.1, p);
+  // Full during opening close-up; fade as land chapter begins (motif later)
+  const handshakeOpacity =
+    smoothstep(o0, o0 + 0.02, p) * (1 - smoothstep(o1 - 0.02, o1 + 0.04, p));
+  const handshakeFinaleReveal = 0;
+
+  // Opening: soft accent light only — no dream-wireframe chapter
+  const dreamLight =
+    smoothstep(0.0, 0.04, p) * (1 - smoothstep(0.1, 0.14, p)) * 0.35;
   const dreamDraw = 0;
   const dreamDissolve = 1;
 
-  // Land chapter
-  const landReveal = smoothstep(0.02, 0.18, p);
-  const landHighlight = smoothstep(0.16, 0.26, p);
-  // Blueprint chapter demoted — keep grid morph minimal/absent
-  const landToGrid = smoothstep(0.28, 0.32, p) * (1 - smoothstep(0.33, 0.38, p)) * 0.25;
+  // Land visible from the first frame (people stand on it)
+  const landReveal = smoothstep(0.0, 0.06, p);
+  const landHighlight = smoothstep(0.14, 0.24, p);
+  // Blueprint chapter demoted
+  const landToGrid =
+    smoothstep(0.28, 0.32, p) * (1 - smoothstep(0.33, 0.38, p)) * 0.25;
   const blueprintDraw = 0;
 
   // Construction placeholder (existing procedural house)
@@ -61,11 +81,12 @@ export function computePhases(progress: number): StoryPhases {
   // Interiors placeholder
   const doorOpen = smoothstep(i0, i0 + 0.08, p);
   const enterInterior =
-    smoothstep(i0 + 0.05, i1 - 0.04, p) * (1 - smoothstep(done0, done0 + 0.06, p));
+    smoothstep(i0 + 0.05, i1 - 0.04, p) *
+    (1 - smoothstep(done0, done0 + 0.06, p));
 
-  // Lighting: brighter through land/construction, softer interiors, open again for finale
+  // Natural daylight through opening/land; keep interiors softer
   const envBrightness =
-    remap(p, 0.05, 0.35, 0.08, 0.55) +
+    remap(p, 0.0, 0.2, 0.28, 0.55) +
     smoothstep(done0, fin0, p) * 0.12 -
     enterInterior * 0.05;
 
@@ -85,7 +106,8 @@ export function computePhases(progress: number): StoryPhases {
   const scaffoldingOpacity =
     smoothstep(c0 + 0.05, c0 + 0.12, p) * (1 - smoothstep(c1 - 0.08, c1, p));
   const interiorOpacity =
-    smoothstep(i0 + 0.02, i0 + 0.12, p) * (1 - smoothstep(done0, done0 + 0.08, p));
+    smoothstep(i0 + 0.02, i0 + 0.12, p) *
+    (1 - smoothstep(done0, done0 + 0.08, p));
 
   return {
     dreamLight,
@@ -107,6 +129,10 @@ export function computePhases(progress: number): StoryPhases {
     blueprintOpacity: clamp(blueprintOpacity),
     scaffoldingOpacity: clamp(scaffoldingOpacity),
     interiorOpacity: clamp(interiorOpacity),
+    handshakeApproach: clamp(handshakeApproach),
+    handshakeGrip: clamp(handshakeGrip),
+    handshakeOpacity: clamp(handshakeOpacity),
+    handshakeFinaleReveal: clamp(handshakeFinaleReveal),
   };
 }
 
