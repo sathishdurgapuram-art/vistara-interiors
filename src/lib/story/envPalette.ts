@@ -28,4 +28,18 @@ export const envPalette = {
     fogNear: "#cfc6b6",
     fogFar: "#b8b0a4",
   },
+  construction: {
+    concreteDark: "#7a746c",
+    concrete: "#9a938a",
+    concreteLight: "#b5aea4",
+    rebar: "#6a6560",
+    brick: "#8f6d55",
+    plaster: "#d8d0c4",
+    plasterWarm: "#e2d8c8",
+    wood: "#6a5340",
+    glass: "#9eb6c0",
+    frame: "#4a4642",
+    balconyRail: "#5c5852",
+    parapet: "#cfc6ba",
+  },
 } as const;

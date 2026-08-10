@@ -74,9 +74,9 @@ export function computePhases(progress: number): StoryPhases {
     smoothstep(0.28, 0.32, p) * (1 - smoothstep(0.33, 0.38, p)) * 0.25;
   const blueprintDraw = 0;
 
-  // Construction placeholder (existing procedural house)
-  const wallRise = smoothstep(c0, c0 + 0.08, p);
-  const roofForm = smoothstep(c0 + 0.1, c0 + 0.18, p);
+  // Construction: progressive G+2 rise (ResidentialBuilding uses constructionStage)
+  const wallRise = smoothstep(c0, c0 + 0.14, p);
+  const roofForm = smoothstep(c0 + 0.18, c1 - 0.02, p);
   const construction = smoothstep(c0, c1, p);
 
   // Interiors placeholder
@@ -85,17 +85,18 @@ export function computePhases(progress: number): StoryPhases {
     smoothstep(i0 + 0.05, i1 - 0.04, p) *
     (1 - smoothstep(done0, done0 + 0.06, p));
 
-  // Natural daylight peaks on land; softer for interiors
+  // Natural daylight peaks on land; slightly cooler through construction; softer interiors
   const envBrightness =
     remap(p, 0.0, 0.14, 0.42, 0.68) +
-    smoothstep(0.14, 0.24, p) * 0.16 -
+    smoothstep(0.14, 0.24, p) * 0.16 +
+    smoothstep(c0, c1, p) * 0.06 -
     enterInterior * 0.28 +
     smoothstep(done0, fin0, p) * 0.08;
 
   const wireframeOpacity = 0;
   const solidOpacity = Math.max(
-    wallRise * (1 - enterInterior * 0.75),
-    construction * 0.2 * (1 - enterInterior),
+    smoothstep(c0, c0 + 0.05, p) * (1 - enterInterior * 0.85),
+    construction * 0.85 * (1 - enterInterior),
     smoothstep(done0, done0 + 0.05, p),
   );
 

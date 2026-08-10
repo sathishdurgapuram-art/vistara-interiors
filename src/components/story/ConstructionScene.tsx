@@ -8,9 +8,9 @@ import { storyWindows } from "@/lib/story/config";
 
 const STAGES = [
   "Foundation",
-  "Structure",
-  "Walls",
-  "Shell",
+  "Ground Floor",
+  "First Floor",
+  "Second Floor",
   "Finishing",
 ] as const;
 

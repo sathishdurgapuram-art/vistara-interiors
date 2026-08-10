@@ -52,7 +52,10 @@ function SceneAtmosphere({
     const p = phasesRef.current;
     const outdoor = Math.max(p.landOpacity * 0.85, p.handshakeOpacity * 0.9);
     const landFocus = p.landHighlight;
-    const construction = Math.max(0, p.solidOpacity - p.enterInterior * 0.5);
+    const construction = Math.max(
+      0,
+      p.construction * (1 - p.enterInterior) - p.landHighlight * 0.15,
+    );
     const interior = p.enterInterior;
     const brightness = p.envBrightness;
 
@@ -61,37 +64,39 @@ function SceneAtmosphere({
       bgRef.current
         .set(L.skyZenith)
         .lerp(new THREE.Color(L.skyHorizon), outdoor * 0.4 + landFocus * 0.25);
-      bgRef.current.lerp(new THREE.Color("#101826"), construction * 0.45);
+      bgRef.current.lerp(new THREE.Color("#9aa6aa"), construction * 0.25);
+      bgRef.current.lerp(new THREE.Color("#101826"), construction * 0.2);
       bgRef.current.lerp(new THREE.Color("#0c0a10"), interior * 0.7);
     }
 
     fogColor
       .set(L.fogNear)
       .lerp(new THREE.Color(L.fogFar), landFocus * 0.35)
-      .lerp(new THREE.Color("#1a2438"), construction * 0.5)
+      .lerp(new THREE.Color("#b8b2a8"), construction * 0.35)
+      .lerp(new THREE.Color("#1a2438"), construction * 0.25)
       .lerp(new THREE.Color("#151018"), interior * 0.55);
 
     if (fogRef.current) {
       fogRef.current.color.copy(fogColor);
-      fogRef.current.near = interior > 0.2 ? 4 : 14 + outdoor * 8 + landFocus * 4;
-      fogRef.current.far = interior > 0.2 ? 18 : 52 + outdoor * 18 + landFocus * 8;
+      fogRef.current.near = interior > 0.2 ? 4 : 14 + outdoor * 8 + landFocus * 4 - construction * 2;
+      fogRef.current.far = interior > 0.2 ? 18 : 52 + outdoor * 18 + landFocus * 8 + construction * 6;
     }
 
     if (ambient.current) {
       ambient.current.intensity =
-        0.22 + outdoor * 0.28 + brightness * 0.2 + interior * 0.12;
+        0.22 + outdoor * 0.28 + brightness * 0.2 + construction * 0.08 + interior * 0.12;
       ambient.current.color.set(L.ambient);
     }
     if (key.current) {
       key.current.intensity =
-        (0.55 + outdoor * 0.75 + landFocus * 0.35 + brightness * 0.35) *
+        (0.55 + outdoor * 0.75 + landFocus * 0.35 + brightness * 0.35 + construction * 0.2) *
         (1 - interior * 0.55);
       sunColor.set(L.sun).lerp(new THREE.Color("#fff0dd"), interior * 0.35);
       key.current.color.copy(sunColor);
       key.current.position.set(
-        9 - landFocus * 1.2,
-        15 + outdoor * 2 + landFocus,
-        6.5 - construction * 1.5,
+        9 - landFocus * 1.2 + construction * 2,
+        15 + outdoor * 2 + landFocus + construction * 4,
+        6.5 - construction * 0.5,
       );
     }
     if (fill.current) {
@@ -182,10 +187,10 @@ export function HouseWorld() {
       <group ref={shadows}>
         <ContactShadows
           position={[0, 0.001, 0]}
-          opacity={0.35}
-          scale={28}
-          blur={2.4}
-          far={12}
+          opacity={0.4}
+          scale={36}
+          blur={2.6}
+          far={16}
         />
       </group>
     </>

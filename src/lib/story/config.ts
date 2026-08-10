@@ -89,10 +89,11 @@ export const storyConfig: StoryConfig = {
     { progress: 0.23, position: [6, 11, 8], target: [0, 0, 0], fov: 42 },
     { progress: 0.3, position: [5, 7, 7], target: [0, 0.2, 0], fov: 40 },
 
-    // Construction — ground to rising building view
-    { progress: 0.32, position: [9, 2.2, 11], target: [0, 0.8, 0], fov: 38 },
-    { progress: 0.42, position: [8.5, 4, 10], target: [0, 1.6, 0], fov: 36 },
-    { progress: 0.55, position: [7.5, 4.2, 9], target: [0, 1.8, 0], fov: 34 },
+    // Construction — rise with the G+2 building (existing CameraController only)
+    { progress: 0.34, position: [11, 3.2, 13], target: [0, 1.4, 0], fov: 40 },
+    { progress: 0.4, position: [13, 6.5, 15], target: [0, 3.8, 0], fov: 38 },
+    { progress: 0.48, position: [14, 9.5, 16.5], target: [0, 6.2, 0], fov: 36 },
+    { progress: 0.55, position: [13.5, 11, 17.5], target: [0, 7.2, 0], fov: 34 },
 
     // Interiors — approach entrance and move inside
     { progress: 0.58, position: [0, 1.6, 7], target: [0, 1.5, 0], fov: 42 },
